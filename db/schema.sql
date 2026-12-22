@@ -53,6 +53,20 @@ CREATE TABLE IF NOT EXISTS prices (
 );
 CREATE INDEX IF NOT EXISTS prices_listing_time ON prices (listing_id, recorded_at DESC, id DESC);
 
+-- 22 Aralık 2026'daki ilk Epic toplaması bu oyunlara biten ön siparişin fiyatını yazmıştı.
+-- Doğru fiyatlar aynı gün Epic'in sitesinden okundu.
+UPDATE prices SET amount_minor = fix.amount, discount_pct = fix.pct
+FROM listings l
+JOIN games g ON g.id = l.game_id
+JOIN (VALUES
+  ('hogwarts-legacy', 209900, 20990, 90),
+  ('split-fiction', 179999, 107999, 40),
+  ('black-myth-wukong', 149900, 104930, 30),
+  ('frostpunk-2', 62500, 28125, 55)
+) AS fix (slug, wrong, amount, pct) ON fix.slug = g.slug
+WHERE prices.listing_id = l.id AND l.store = 'epic' AND prices.amount_minor = fix.wrong
+  AND prices.recorded_at < '2026-12-22 19:00+03';
+
 -- 1 birim döviz kaç TL (TCMB döviz satış)
 CREATE TABLE IF NOT EXISTS fx_rates (
   currency  TEXT NOT NULL,

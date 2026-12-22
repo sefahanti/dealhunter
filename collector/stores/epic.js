@@ -23,11 +23,14 @@ export async function* offers(games) {
       limit: '10',
     });
     const { data = [] } = await (await get(`${API}/search?${query}`, { headers })).json();
-    const match = data.find((offer) => sameTitle(offer.title, game.title) && offer.price?.originalPrice > 0);
+    const now = new Date().toISOString();
+    const match = data.find((offer) => sameTitle(offer.title, game.title) && onSale(offer, now));
     if (!match) continue; // Epic'te yok ya da Türkiye'de satılmıyor
-    const { currencyCode, precision = 2, discountPrice, originalPrice } = match.price;
+    const { currencyCode, precision = 2, discountPrice, originalPrice, appliedRules } = match.price;
+    // egdata'daki fiyat birkaç gün önceden kalmış olabilir. İndirimin süresi dolduysa liste fiyatı geçerlidir.
+    const ended = appliedRules?.some(({ endDate }) => endDate && endDate <= now);
     const toMinor = (amount) => Math.round(amount * 10 ** (2 - precision));
-    const amountMinor = toMinor(discountPrice);
+    const amountMinor = toMinor(ended ? originalPrice : discountPrice);
     const listMinor = toMinor(originalPrice);
     yield {
       gameId: game.id,
@@ -40,6 +43,10 @@ export async function* offers(games) {
     };
   }
 }
+
+// Aynı adla süresi dolmuş ön sipariş kayıtları da gelir, onların fiyatı eskidir.
+const onSale = ({ price, effectiveDate, expiryDate }, now) =>
+  price?.originalPrice > 0 && (effectiveDate ?? '') <= now && (expiryDate ?? '9999') > now;
 
 // Epic sayfa adresini kayda göre farklı alanlarda tutuyor. Adı henüz açıklanmamış ürünlerde "[]" yazıyor.
 export function pageSlug(offer) {

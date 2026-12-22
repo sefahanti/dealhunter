@@ -1,5 +1,5 @@
-// Steam, GOG, Xbox, Green Man Gaming ve ücretsiz oyun cevapları ile dolar kuru 21-22 Aralık 2026'da
-// okunan gerçek değerlerdir. Epic fiyatları örnektir, biçimi egdata.app şemasından alınmıştır.
+// Mağaza cevapları ve dolar kuru 21-22 Aralık 2026'da okunan gerçek değerlerdir.
+// Epic'in Hades testi örnektir.
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import { parseUsdRate } from '../collector/fx.js';
@@ -188,6 +188,41 @@ test('Epic: anahtarı gönderir, adı tutan ana oyunun TL fiyatını alır', asy
   const [url, options] = fetch.mock.calls[0].arguments;
   assert.match(url, /^https:\/\/api\.egdata\.app\/v1\/search\?title=Hades&country=TR&offerType=BASE_GAME/);
   assert.equal(options.headers['X-API-Key'], 'deneme');
+});
+
+// Hogwarts Legacy aramasında dönen iki kayıt: biten ön sipariş ve satıştaki oyun
+const hogwartsLegacy = (saleEnds) => {
+  const offer = { title: 'Hogwarts Legacy', productSlug: 'hogwarts-legacy' };
+  const price = { currencyCode: 'TRY', precision: 2, originalPrice: 209900 };
+  return {
+    data: [
+      {
+        ...offer, id: '8d1c', effectiveDate: '2022-08-25T15:00:00.000Z', expiryDate: '2023-02-10T18:00:00.000Z',
+        price: { ...price, discountPrice: 209900, appliedRules: [] },
+      },
+      {
+        ...offer, id: 'a319', effectiveDate: '2023-02-10T18:00:00.000Z', expiryDate: null,
+        price: { ...price, discountPrice: 20990, appliedRules: [{ endDate: saleEnds }] },
+      },
+    ],
+  };
+};
+
+test('Epic: süresi dolmuş ön siparişin değil, satıştaki oyunun fiyatını alır', async () => {
+  process.env.EGDATA_API_KEY = 'deneme';
+  mockFetch(hogwartsLegacy('2999-01-07T16:00:00.000Z'));
+  const [offer] = await collect(epic.offers([{ id: 1, title: 'Hogwarts Legacy' }]));
+  delete process.env.EGDATA_API_KEY;
+  assert.equal(offer.productId, 'a319');
+  assert.deepEqual(price(offer), ['TRY', 20990, 209900, 90]);
+});
+
+test('Epic: indirimin süresi dolduysa liste fiyatını alır', async () => {
+  process.env.EGDATA_API_KEY = 'deneme';
+  mockFetch(hogwartsLegacy('2024-01-07T16:00:00.000Z'));
+  const [offer] = await collect(epic.offers([{ id: 1, title: 'Hogwarts Legacy' }]));
+  delete process.env.EGDATA_API_KEY;
+  assert.deepEqual(price(offer), ['TRY', 209900, 209900, 0]);
 });
 
 test('Epic: sayfa adresi bilinmeyen oyunun linki aramaya gider', () => {
