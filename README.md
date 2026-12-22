@@ -2,6 +2,8 @@
 
 Aynı oyunun mağazalardaki Türkiye fiyatlarını yan yana gösteren karşılaştırma sitesi.
 
+**Canlı site: https://dealhunter-gray.vercel.app**
+
 Mağazaların kimi Türkiye'ye dolarla, kimi TL ile satıyor. dealhunter fiyatları günde dört kez toplar, dolar fiyatlarını Merkez Bankası kuruyla TL'ye çevirir, en ucuz mağazayı ve fiyat geçmişini gösterir. İstenirse fiyat inince Telegram'dan haber verir.
 
 ## Özellikler
@@ -31,7 +33,7 @@ flowchart LR
 - **Fiyat geçmişine yalnızca değişiklik yazılır.** Günlük seri, sorgu sırasında `generate_series` ile üretilir.
 - **Oyunlar ancak adı birebir tutarsa eşleştirilir.** GOG'da "Witcher 3" araması ilk sırada 0 TL'lik mod aracını veriyor; en üstteki sonucu almak yanlış fiyat gösterirdi.
 - **Mağazalar birbirinden bağımsızdır.** Biri hata verirse diğerleri güncellenir. Üç gündür kontrol edilemeyen fiyat siteden düşer.
-- **PC ve konsol fiyatları birbiriyle kıyaslanmaz.**
+- **Yalnızca konsolda çalışan sürümler PC fiyatlarıyla kıyaslanmaz.** Xbox Play Anywhere oyunları tek alışverişle PC'de de oynandığı için kıyaslamaya girer.
 
 ## Kendi bilgisayarında çalıştırma
 
@@ -51,7 +53,7 @@ Docker kullanmıyorsan ikinci satırı atla. `npm run setup` bir `.env` dosyası
 
 | Komut | Ne yapar |
 |---|---|
-| `npm run setup` | `.env` dosyasını ve tabloları oluşturur |
+| `npm run setup` | `.env` dosyasını oluşturur, tabloları kurar ya da günceller |
 | `npm run collect` | Fiyatları toplar, zamanı gelen alarmları gönderir |
 | `npm run report` | Kayıtlı fiyatları terminalde karşılaştırır |
 | `npm run dev` | Siteyi geliştirme modunda açar |

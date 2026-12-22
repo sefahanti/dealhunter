@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { withDb } from '../lib/db.js';
 import { formatMoney } from '../lib/format.js';
 import { currentPrices } from '../lib/queries.js';
-import { PC_STORES, STORES } from '../lib/stores.js';
+import { STORES } from '../lib/stores.js';
 
 export async function printReport(db) {
   const games = new Map();
@@ -34,7 +34,7 @@ function priceCell(row) {
 
 // Satırlar TL karşılığına göre sıralı gelir.
 function cheapest(rows) {
-  const pc = rows.filter((row) => PC_STORES.includes(row.store) && row.try_minor != null);
+  const pc = rows.filter((row) => row.on_pc && row.try_minor != null);
   if (pc.length < 2) return '';
   const diff = pc[1].try_minor - pc[0].try_minor;
   return diff ? `${STORES[pc[0].store].label} (${formatMoney(diff)} fark)` : 'aynı';

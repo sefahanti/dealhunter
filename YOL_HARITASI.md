@@ -9,11 +9,13 @@ Yeni bir Claude sohbetinde devam etmek için: GitHub adresini ver ve "YOL_HARITA
 - [x] Telegram fiyat alarmı
 - [x] Affiliate altyapısı ve tıklama sayımı
 - [x] Otomatik toplama, testler, yayın rehberi
+- [x] Yayında: https://dealhunter-gray.vercel.app (22 Aralık 2026). İlk toplamada 43 oyunun fiyatı alındı: Steam 43, GOG 20, Green Man Gaming 16, Xbox 28
 
 ## Sıradaki fikirler
 
 - Oyun listesini büyütmek: `collector/games.json`
-- Yayına aldıktan sonra README'ye canlı site linki ve ekran görüntüsü
+- Epic fiyatları için ücretsiz anahtar almak, Telegram botunu açmak (`CANLIYA_ALMA.md`, 5. bölüm)
+- README'ye ekran görüntüsü
 - PlayStation (aşağıya bak)
 - Steam istek listesini içe aktarma
 
@@ -22,7 +24,8 @@ Yeni bir Claude sohbetinde devam etmek için: GitHub adresini ver ve "YOL_HARITA
 - JavaScript (ESM), Next.js, Postgres. Redis yok; sayfalar 15 dakika önbellekte kaldığı için gerekmiyor.
 - Para tam sayı olarak kuruş/sent tutulur. Geçmişe yalnızca değişiklik yazılır.
 - Oyunlar elle seçilen listeden gelir. Mağaza eşleşmesi yalnızca ad birebir tutarsa kabul edilir (`collector/match.js`).
-- PC ve konsol fiyatları birbiriyle kıyaslanmaz.
+- Yalnızca konsolda çalışan sürümler PC fiyatlarıyla kıyaslanmaz. Xbox Play Anywhere oyunları PC'de de oynandığı için kıyaslanır (`listings.on_pc`).
+- Tablo değişikliği `db/schema.sql` dosyasına yazılır. Vercel her yayından önce `npm run setup` çalıştırır (`vercel-build`), böylece kod ile tablolar uyumlu kalır.
 - Yeni mağaza: `collector/stores/` içine `id` ve `offers(games, known)` veren bir dosya, `lib/stores.js` içine bir satır, `collector/index.js` içindeki `stores` dizisine ekleme, `app/globals.css` içine renk.
 - Tasarım: beyaz zemin, siyah yazı. Renk yalnızca fiyat etiketinde ve grafikte kullanılır, mağazayı söyler.
 - Engel koyan mağazanın engeli aşılmaz, başka yol aranır.
@@ -33,9 +36,9 @@ Steam'in robots.txt dosyası kullanılan adresi yasaklamıyor; GOG ve Xbox adres
 
 | Kaynak | Durum | Not |
 |---|---|---|
-| Steam | Çalışıyor | Türkiye fiyatı dolar. Tek istekte bütün oyunlar |
+| Steam | Çalışıyor | Türkiye fiyatı dolar. Tek istekte bütün oyunlar. Çevrilmiş oyun adlarının İngilizcesi ayrıca alınır |
 | GOG | Çalışıyor | TL. Adla aranır |
-| Xbox | Çalışıyor | TL. Ürün adla bulunur, kimliği saklanır |
+| Xbox | Çalışıyor | TL. Ürün adla bulunur, kimliği saklanır. `XPA` işareti olan oyun PC'de de oynanır |
 | Green Man Gaming | Çalışıyor | Dolar, Türkiye fiyatı. Bütün oyunlar tek dosyada, Steam numarasıyla |
 | TCMB | Çalışıyor | Günlük dolar kuru |
 | Epic ücretsiz oyunlar | Çalışıyor | Epic'in herkese açık adresi |

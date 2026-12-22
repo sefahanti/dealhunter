@@ -16,7 +16,7 @@ export default function Rails({ offers, links = true }) {
         >
           <span className="rail-store">{STORES[offer.store].label}</span>
           <span className="rail">
-            <span className="rail-list" />
+            {offer.discount_pct > 0 && <span className="rail-list" />}
             <span className="rail-now" />
             <Tag offer={offer} quiet={i > 0} />
           </span>
@@ -38,9 +38,9 @@ export default function Rails({ offers, links = true }) {
 }
 
 // "Steam anahtarı, mağazada $8,32, liste fiyatı $20,99"
-function note({ store, currency, amount_minor, list_minor, discount_pct }) {
+function note({ store, on_pc, currency, amount_minor, list_minor, discount_pct }) {
   const parts = [
-    STORES[store].kind,
+    on_pc && STORES[store].kind,
     currency !== 'TRY' && `mağazada ${formatMoney(amount_minor, currency)}`,
     discount_pct > 0 ? `liste fiyatı ${formatMoney(list_minor, currency)}` : 'indirim yok',
   ];

@@ -42,13 +42,13 @@ export async function knownProducts(db, store) {
 export async function saveOffer(db, store, offer) {
   const listMinor = Math.max(offer.listMinor, offer.amountMinor);
   const listing = await db.query(
-    `INSERT INTO listings (game_id, store, store_product_id, url)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO listings (game_id, store, store_product_id, url, on_pc)
+     VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (game_id, store) DO UPDATE
-       SET store_product_id = EXCLUDED.store_product_id, url = EXCLUDED.url,
+       SET store_product_id = EXCLUDED.store_product_id, url = EXCLUDED.url, on_pc = EXCLUDED.on_pc,
            available = true, last_checked_at = now()
      RETURNING id`,
-    [offer.gameId, store, offer.productId, offer.url],
+    [offer.gameId, store, offer.productId, offer.url, offer.onPc ?? true],
   );
   const { rows } = await db.query(
     `INSERT INTO prices (listing_id, currency, amount_minor, list_minor, discount_pct)

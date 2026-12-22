@@ -1,6 +1,6 @@
 # Canlıya alma
 
-Üç ücretsiz hesap gerekir: GitHub (kod ve otomatik toplama), Neon (veritabanı), Vercel (site). Üçünün de ücretsiz planı bu iş için yeter.
+İki ücretsiz hesap yeter: GitHub (kod ve otomatik toplama) ve Vercel (site). Veritabanı Vercel'in içinden açılır.
 
 ## 1. Kodu GitHub'a yükle
 
@@ -19,7 +19,9 @@ git push -u origin main
 
 ## 2. Veritabanını aç
 
-[Neon](https://neon.com)'da bir proje oluştur, bölge olarak Frankfurt'u seç. Verilen bağlantı adresini (`postgresql://...`) kopyala.
+[Vercel](https://vercel.com)'e GitHub hesabınla gir. **Storage > Neon > Create**: bölge Frankfurt, plan Free. "Managed Better Auth" gerekmez, kapat.
+
+Açılan sayfadaki **Quickstart > psql** sekmesinde **Copy Snippet** adresi kopyalar. Başındaki `psql` yazısını silmene gerek yok. Adresin içinde şifre var; kimseyle paylaşma, ekran görüntüsünü alma. Sızarsa **Settings > Rotate Secrets** şifreyi yeniler, sonra 3. adımdaki değeri de güncelle.
 
 ## 3. Fiyatları toplamaya başla
 
@@ -27,13 +29,17 @@ GitHub deposunda **Settings > Secrets and variables > Actions > New repository s
 
 | Ad | Değer |
 |---|---|
-| `DATABASE_URL` | Neon'dan kopyaladığın adres |
+| `DATABASE_URL` | 2. adımda kopyaladığın adres |
 
 Sonra **Actions > Fiyatları topla > Run workflow**. Tabloları kurar ve ilk fiyatları alır, birkaç dakika sürer. Bundan sonra günde dört kez kendisi çalışır.
 
 ## 4. Siteyi yayınla
 
-[Vercel](https://vercel.com/new)'de GitHub deposunu seç. **Environment Variables** bölümüne aynı `DATABASE_URL` değerini ekle ve **Deploy**'a bas. Site `proje-adin.vercel.app` adresinde açılır.
+1. [vercel.com/new](https://vercel.com/new) sayfasında GitHub deposunu seç ve **Deploy**'a bas. Veritabanı henüz bağlı olmadığı için bu ilk deneme hata verir, sorun değil.
+2. **Storage**'da veritabanını aç, **Connect to Project** ile projeyi seç. `DATABASE_URL` Vercel'e kendiliğinden yazılır.
+3. Projenin **Deployments** sayfasında son yayını aç, **Redeploy**'a bas. Site `proje-adin.vercel.app` adresinde açılır.
+
+Bundan sonra GitHub'a gönderdiğin her değişiklik kendiliğinden yayınlanır.
 
 Fiyatlar toplanmadan yayınlarsan ana sayfada "Fiyatlar toplanıyor" yazar, 15 dakika içinde kendiliğinden dolar.
 

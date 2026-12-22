@@ -7,7 +7,7 @@ import Screenshots from '../../../components/Screenshots.js';
 import { getPool } from '../../../lib/db.js';
 import { formatDate, formatMoney } from '../../../lib/format.js';
 import { gameOffers, getGame, priceChanges, priceHistory } from '../../../lib/queries.js';
-import { CONSOLE_STORES, PC_STORES, STORES } from '../../../lib/stores.js';
+import { STORES, storeAt } from '../../../lib/stores.js';
 import { telegramEnabled } from '../../../lib/telegram.js';
 
 export const revalidate = 900;
@@ -19,8 +19,8 @@ const loadGame = cache(async (slug) => {
   const offers = await gameOffers(getPool(), game.id);
   return {
     game,
-    pc: offers.filter((offer) => PC_STORES.includes(offer.store)),
-    consoles: offers.filter((offer) => CONSOLE_STORES.includes(offer.store)),
+    pc: offers.filter((offer) => offer.on_pc),
+    consoles: offers.filter((offer) => !offer.on_pc),
   };
 });
 
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
   const data = await loadGame(slug);
   if (!data) return {};
   const { game, pc } = data;
-  const price = pc[0] && `${STORES[pc[0].store].at} ${formatMoney(pc[0].try_minor)}`;
+  const price = pc[0] && `${storeAt(pc[0])} ${formatMoney(pc[0].try_minor)}`;
   return {
     title: `${game.title} fiyatı`,
     description: price
@@ -83,7 +83,7 @@ export default async function GamePage({ params }) {
         <section>
           <div className="section-head">
             <h2>Konsol fiyatları</h2>
-            <p>Konsol sürümü ayrı bir üründür, PC'de oynanmaz.</p>
+            <p>Bu oyunun konsol sürümü ayrı bir üründür, PC'de oynanmaz.</p>
           </div>
           <Rails offers={consoles} />
         </section>
@@ -103,7 +103,7 @@ export default async function GamePage({ params }) {
 function summary(offers) {
   if (!offers.length) return "Bu oyun şu an takip ettiğimiz PC mağazalarında Türkiye'ye satılmıyor.";
   const [best, next] = offers;
-  if (!next) return `Takip ettiğimiz PC mağazalarından yalnızca ${STORES[best.store].at} bulduk.`;
+  if (!next) return `Takip ettiğimiz PC mağazalarından yalnızca ${storeAt(best)} bulduk.`;
   const diff = next.try_minor - best.try_minor;
   if (!diff) return 'İki mağazada fiyat aynı.';
   return `En ucuzu ${STORES[best.store].label}. ${STORES[next.store].than} ${formatMoney(diff)} daha az.`;
@@ -134,8 +134,9 @@ function History({ game, history, changes, best }) {
   const series = Object.keys(STORES)
     .filter((store) => history.some((row) => row.store === store))
     .map((store) => {
-      const byDay = new Map(history.filter((row) => row.store === store).map((row) => [row.day, row.try_minor]));
-      const label = CONSOLE_STORES.includes(store) ? `${STORES[store].label} (konsol)` : STORES[store].label;
+      const rows = history.filter((row) => row.store === store);
+      const byDay = new Map(rows.map((row) => [row.day, row.try_minor]));
+      const label = STORES[store].label + (rows[0].on_pc ? '' : ' (konsol)');
       return { store, label, values: days.map((day) => byDay.get(day) ?? null) };
     });
 
@@ -175,7 +176,7 @@ function History({ game, history, changes, best }) {
 
 function historyNote(history, days, best) {
   if (days.length < 2) return `Bu oyunu ${formatDate(days[0])} tarihinde takibe aldık. Grafik yarından itibaren çizilecek.`;
-  const pc = history.filter((row) => PC_STORES.includes(row.store));
+  const pc = history.filter((row) => row.on_pc);
   if (!pc.length || !best) return 'TL cinsinden, gün gün.';
   const low = pc.reduce((min, row) => (row.try_minor < min.try_minor ? row : min));
   if (best.try_minor <= low.try_minor) return `Bugünkü fiyat, takip ettiğimiz ${days.length} günün en düşüğü.`;

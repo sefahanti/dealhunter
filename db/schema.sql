@@ -26,6 +26,18 @@ CREATE TABLE IF NOT EXISTS listings (
   UNIQUE (game_id, store)
 );
 
+-- PC'de oynanabiliyor mu? Xbox'ta yalnızca "Play Anywhere" oyunları PC'de de çalışır.
+-- Sütun ilk eklendiğinde eski Xbox kayıtları, bir sonraki toplamaya kadar konsol sayılır.
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT FROM information_schema.columns
+    WHERE table_schema = current_schema() AND table_name = 'listings' AND column_name = 'on_pc'
+  ) THEN
+    ALTER TABLE listings ADD COLUMN on_pc BOOLEAN NOT NULL DEFAULT true;
+    UPDATE listings SET on_pc = false WHERE store = 'xbox';
+  END IF;
+END $$;
+
 -- Fiyat geçmişi: yalnızca fiyat DEĞİŞTİĞİNDE yeni satır eklenir.
 -- Tutarlar tam sayı olarak kuruş/sent cinsinden tutulur (1.299,00 TL = 129900).
 CREATE TABLE IF NOT EXISTS prices (
@@ -87,6 +99,7 @@ SELECT DISTINCT ON (l.id)
   g.slug,
   g.title,
   l.store,
+  l.on_pc,
   l.url,
   l.available AND l.last_checked_at > now() - interval '3 days' AS available,
   l.last_checked_at,

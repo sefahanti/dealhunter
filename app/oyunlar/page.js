@@ -25,7 +25,7 @@ export default async function Games({ searchParams }) {
   const db = getPool();
   const [games, genres] = await Promise.all([
     listGames(db, {
-      stores: filters.magaza ? [filters.magaza] : undefined,
+      store: filters.magaza,
       words: searchWords(filters.q),
       genre: filters.tur,
       maxTry: filters.enfazla * 100,

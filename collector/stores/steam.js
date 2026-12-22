@@ -16,8 +16,11 @@ export async function fetchDetails(appid) {
   await sleep(PAUSE_MS);
   const data = body?.[appid]?.success && body[appid].data;
   if (!data) return null;
+  // Steam bazı adları çeviriyor: "DIRECTOR'S CUT" → "YÖNETMENİN SÜRÜMÜ".
+  // Oyun diğer mağazalarda adıyla arandığı için İngilizcesi gerekir.
+  const translated = /[çğıöşüÇĞİÖŞÜ]/.test(data.name);
   return {
-    title: data.name,
+    title: (translated && (await fetchEnglishName(appid))) || data.name,
     coverUrl: data.header_image ?? null,
     screenshots: (data.screenshots ?? []).slice(0, 4).map((shot) => shot.path_thumbnail),
     description: decodeEntities(data.short_description ?? ''),
@@ -25,6 +28,12 @@ export async function fetchDetails(appid) {
     releaseDate: parseDate(data.release_date?.date),
     isFree: data.is_free,
   };
+}
+
+async function fetchEnglishName(appid) {
+  const body = await (await get(`${API}?appids=${appid}&cc=tr&l=english&filters=basic`)).json();
+  await sleep(PAUSE_MS);
+  return body?.[appid]?.data?.name;
 }
 
 // games: [{ id, steam, title }] → satıştaki her oyun için bir teklif üretir.

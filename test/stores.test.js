@@ -52,6 +52,17 @@ test('Steam: boş cevap hata sayılır, "satışta değil" sanılmaz', async () 
   await assert.rejects(collect(steam.offers([{ id: 1, steam: 1 }])), /boş cevap/);
 });
 
+test('Steam: Türkçeye çevrilmiş oyun adının İngilizcesi alınır', async () => {
+  const details = (name) => ({ 7: { success: true, data: { name, is_free: false } } });
+  const fetch = mockFetch(details('Ghost of Tsushima YÖNETMENİN SÜRÜMÜ'), details("Ghost of Tsushima DIRECTOR'S CUT"));
+  assert.equal((await steam.fetchDetails(7)).title, "Ghost of Tsushima DIRECTOR'S CUT");
+  assert.match(fetch.mock.calls[1].arguments[0], /l=english/);
+
+  const plain = mockFetch(details('Hades'));
+  assert.equal((await steam.fetchDetails(7)).title, 'Hades');
+  assert.equal(plain.mock.callCount(), 1);
+});
+
 test('Steam: tarih ve metin temizliği', () => {
   assert.equal(steam.parseDate('9 Ara 2020'), '2020-12-09');
   assert.equal(steam.parseDate('20 Eyl 2024'), '2024-09-20');
@@ -124,6 +135,7 @@ test('Xbox: adıyla bulur, aboneye özel ve ücretsiz satırları değil herkese
       Products: [
         {
           ProductId: 'BX3M8L83BBRW',
+          Properties: { Attributes: [{ Name: 'SinglePlayer' }, { Name: 'XPA' }] },
           DisplaySkuAvailabilities: [
             { Availabilities: [xboxPrice('TRY', 599.7, 1999), xboxPrice('TRY', 499.7, 1999, { RemediationRequired: true })] },
             { Availabilities: [xboxPrice('USD', 0, 0), xboxPrice('TRY', 0, 0, { Actions: ['Details', 'Redeem'] })] },
@@ -135,7 +147,22 @@ test('Xbox: adıyla bulur, aboneye özel ve ücretsiz satırları değil herkese
   const [offer] = await collect(xbox.offers([{ id: 1, slug: 'cyberpunk-2077', title: 'Cyberpunk 2077' }]));
   assert.deepEqual(price(offer), ['TRY', 59970, 199900, 70]);
   assert.equal(offer.url, 'https://www.xbox.com/tr-TR/games/store/cyberpunk-2077/BX3M8L83BBRW');
+  assert.equal(offer.onPc, true);
   assert.equal(fetch.mock.callCount(), 2);
+});
+
+test('Xbox: Play Anywhere işareti yoksa oyun yalnızca konsolda sayılır', async () => {
+  mockFetch({
+    Products: [
+      {
+        ProductId: 'C3D891Z6TNQM',
+        Properties: { Attributes: [{ Name: 'SinglePlayer' }] },
+        DisplaySkuAvailabilities: [{ Availabilities: [xboxPrice('TRY', 39, 39)] }],
+      },
+    ],
+  });
+  const [offer] = await collect(xbox.offers([{ id: 1, slug: 'x', title: 'Stardew Valley' }], new Map([[1, 'C3D891Z6TNQM']])));
+  assert.equal(offer.onPc, false);
 });
 
 test('Xbox: kimliği bilinen oyun yeniden aranmaz', async () => {

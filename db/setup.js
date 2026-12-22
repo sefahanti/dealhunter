@@ -1,12 +1,11 @@
-// npm run setup — .env dosyasını (yoksa) oluşturur ve tabloları kurar.
-import { constants } from 'node:fs';
+// npm run setup — .env dosyasını (yoksa) oluşturur ve tabloları kurar ya da günceller.
+import { existsSync } from 'node:fs';
 import { copyFile, readFile } from 'node:fs/promises';
 
-try {
-  await copyFile('.env.example', '.env', constants.COPYFILE_EXCL);
+// GitHub ve Vercel'de adres ortam değişkeninden gelir, dosya gerekmez.
+if (!process.env.DATABASE_URL && !existsSync('.env')) {
+  await copyFile('.env.example', '.env');
   console.log('.env oluşturuldu.');
-} catch (err) {
-  if (err.code !== 'EEXIST') throw err;
 }
 
 // lib/db.js .env dosyasını okur; dosya oluştuktan sonra yüklenmeli.

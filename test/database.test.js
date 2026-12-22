@@ -9,6 +9,7 @@ import { answer, sendDueAlerts, startCode } from '../lib/alerts.js';
 import { databaseUrl } from '../lib/db.js';
 import { formatMoney, searchWords } from '../lib/format.js';
 import { biggestGap, currentGiveaways, gameOffers, gamesAtLowest, listGames, priceHistory } from '../lib/queries.js';
+import { storeAt } from '../lib/stores.js';
 
 let db;
 let cyberpunk;
@@ -50,9 +51,11 @@ test('fiyat geçmişine yalnızca değişiklikler yazılır', async () => {
   assert.deepEqual([...(await knownProducts(db, 'steam'))], [[cyberpunk.id, `u${cyberpunk.id}`]]);
 });
 
+const saveXbox = (onPc) => saveOffer(db, 'xbox', { ...offer(cyberpunk, 59970, 199900, 'TRY'), onPc });
+
 test('dolar fiyatı TL ile kıyaslanır, konsol fiyatı PC kıyasına girmez', async () => {
   await saveOffer(db, 'gog', offer(cyberpunk, 61989, 206639, 'TRY'));
-  await saveOffer(db, 'xbox', offer(cyberpunk, 59970, 199900, 'TRY'));
+  await saveXbox(false);
   await saveOffer(db, 'steam', offer(hades, 206, 825));
 
   const offers = await gameOffers(db, cyberpunk.id);
@@ -63,6 +66,29 @@ test('dolar fiyatı TL ile kıyaslanır, konsol fiyatı PC kıyasına girmez', a
   assert.deepEqual(gap.offers.map((o) => o.store), ['gog', 'steam']);
 });
 
+test("PC'de de oynanan Xbox oyunu (Play Anywhere) PC kıyasına girer", async () => {
+  await saveXbox(true);
+  assert.deepEqual((await biggestGap(db)).offers.map((o) => o.store), ['xbox', 'gog', 'steam']);
+  assert.equal((await listGames(db, { words: ['cyberpunk'] }))[0].store, 'xbox');
+  assert.equal(storeAt((await gameOffers(db, cyberpunk.id))[0]), "Xbox'ta (PC'de de oynanır)");
+  await saveXbox(false);
+  assert.equal((await listGames(db, { words: ['cyberpunk'] }))[0].store, 'gog');
+  assert.equal(storeAt((await gameOffers(db, cyberpunk.id))[0]), "Xbox'ta (konsol)");
+});
+
+test('eski tabloya PC bilgisi eklenince eski Xbox kayıtları konsol sayılır', async () => {
+  const old = new PGlite();
+  const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8');
+  await old.exec(schema);
+  await old.exec(`DROP VIEW current_prices; ALTER TABLE listings DROP COLUMN on_pc;
+    INSERT INTO games (slug, title) VALUES ('a', 'A');
+    INSERT INTO listings (game_id, store, store_product_id, url) VALUES (1, 'xbox', 'x', 'u'), (1, 'steam', 's', 'u')`);
+  await old.exec(schema);
+  const { rows } = await old.query('SELECT store, on_pc FROM listings ORDER BY store');
+  assert.deepEqual(rows, [{ store: 'steam', on_pc: true }, { store: 'xbox', on_pc: false }]);
+  await old.close();
+});
+
 test('liste: arama, tür, bütçe, mağaza ve sıralama', async () => {
   const slugs = async (options) => (await listGames(db, options)).map((g) => g.slug);
   assert.deepEqual(await slugs({}), ['hades', 'cyberpunk-2077']);
@@ -71,7 +97,7 @@ test('liste: arama, tür, bütçe, mağaza ve sıralama', async () => {
   assert.deepEqual(await slugs({ words: searchWords('100% indirim') }), []);
   assert.deepEqual(await slugs({ genre: 'Aksiyon' }), ['hades']);
   assert.deepEqual(await slugs({ maxTry: 20000 }), ['hades']);
-  assert.deepEqual(await slugs({ stores: ['xbox'] }), ['cyberpunk-2077']);
+  assert.deepEqual(await slugs({ store: 'xbox' }), ['cyberpunk-2077']);
   assert.equal((await listGames(db, { limit: 1 }))[0].total, 2);
   assert.equal((await listGames(db))[1].store, 'gog');
 });

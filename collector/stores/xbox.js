@@ -1,4 +1,5 @@
-// Xbox fiyatları TL cinsindendir ve konsol sürümüne aittir.
+// Xbox fiyatları TL cinsindendir. Bazı oyunlar yalnızca konsolda çalışır; "Play Anywhere"
+// oyunları ise tek alışverişle hem konsolda hem Windows PC'de oynanır.
 import { get, sleep } from '../http.js';
 import { discount, sameTitle, searchText } from '../match.js';
 
@@ -22,7 +23,8 @@ export async function* offers(games, known = new Map()) {
     const ids = batch.map((item) => item.productId).join(',');
     const { Products = [] } = await (await get(`${API}/products?bigIds=${ids}&${REGION}`)).json();
     for (const { game, productId } of batch) {
-      const price = publicPrice(Products.find((p) => p.ProductId === productId));
+      const product = Products.find((p) => p.ProductId === productId);
+      const price = publicPrice(product);
       if (!price) continue; // şu an satışta değil
       const amountMinor = Math.round(price.ListPrice * 100);
       const listMinor = Math.round(price.MSRP * 100);
@@ -34,10 +36,13 @@ export async function* offers(games, known = new Map()) {
         amountMinor,
         listMinor,
         discountPct: discount(amountMinor, listMinor),
+        onPc: isPlayAnywhere(product),
       };
     }
   }
 }
+
+const isPlayAnywhere = (product) => (product.Properties?.Attributes ?? []).some((a) => a.Name === 'XPA');
 
 async function findProduct(title) {
   const query = encodeURIComponent(searchText(title));

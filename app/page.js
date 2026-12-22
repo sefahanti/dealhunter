@@ -5,7 +5,7 @@ import Rails from '../components/Rails.js';
 import { getPool } from '../lib/db.js';
 import { formatMoment, formatMoney } from '../lib/format.js';
 import { biggestGap, currentGiveaways, gamesAtLowest, lastCheckedAt, listGames } from '../lib/queries.js';
-import { STORES } from '../lib/stores.js';
+import { storeAt } from '../lib/stores.js';
 
 export const revalidate = 900; // sayfa en fazla 15 dakikada bir yenilenir
 export const metadata = { alternates: { canonical: '/' } };
@@ -81,7 +81,7 @@ function Hero({ gap }) {
       <div>
         <h1 className="poster">Aynı oyun, {formatMoney(dear.try_minor - cheap.try_minor)} fark</h1>
         <p className="lede">
-          {gap.title} bugün {STORES[cheap.store].at} {formatMoney(cheap.try_minor)}, {STORES[dear.store].at}{' '}
+          {gap.title} bugün {storeAt(cheap)} {formatMoney(cheap.try_minor)}, {storeAt(dear)}{' '}
           {formatMoney(dear.try_minor)}.
         </p>
         <Link href={`/oyun/${gap.slug}`} className="button">

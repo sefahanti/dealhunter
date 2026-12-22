@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { formatMoney } from '../lib/format.js';
-import { STORES } from '../lib/stores.js';
+import { storeAt } from '../lib/stores.js';
 import Cover from './Cover.js';
 import Tag from './Tag.js';
 
@@ -15,7 +15,7 @@ export default function GameGrid({ games, lead = false }) {
             <Tag offer={game} big={lead && i === 0} />
             <span className="tile-title">{game.title}</span>
             <span className="tile-note">
-              {STORES[game.store].at}
+              {storeAt(game)}
               {game.discount_pct > 0 && `, liste fiyatı ${formatMoney(game.list_try_minor)}`}
             </span>
           </Link>
