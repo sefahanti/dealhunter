@@ -1,0 +1,30 @@
+{
+  "name": "dealhunter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Türkiye fiyatlarıyla oyun fiyat karşılaştırma sitesi",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "setup": "node db/setup.js",
+    "collect": "node collector/index.js",
+    "report": "node scripts/report.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
+  }
+}

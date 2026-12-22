@@ -1,0 +1,32 @@
+name: Fiyatları topla
+
+on:
+  schedule:
+    # Türkiye saatiyle 06:23, 12:23, 18:23 ve 21:23.
+    # Steam'in günlük indirimleri ve Epic'in ücretsiz oyunu akşam saatlerinde değişir.
+    - cron: '23 3,9,15,18 * * *'
+  workflow_dispatch:
+
+concurrency: topla
+
+permissions:
+  contents: read
+
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      EGDATA_API_KEY: ${{ secrets.EGDATA_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev
+      - run: npm run setup
+      - run: npm run collect
