@@ -6,6 +6,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { findGames, knownProducts, markMissing, saveGame, saveGiveaways, saveOffer, saveRate } from '../collector/save.js';
 import { storeLink } from '../lib/affiliate.js';
 import { answer, sendDueAlerts, startCode } from '../lib/alerts.js';
+import { databaseUrl } from '../lib/db.js';
 import { formatMoney, searchWords } from '../lib/format.js';
 import { biggestGap, currentGiveaways, gameOffers, gamesAtLowest, listGames, priceHistory } from '../lib/queries.js';
 
@@ -163,4 +164,14 @@ test('para ve arama metni', () => {
   assert.equal(formatMoney(1349, 'USD'), '$13,49');
   assert.deepEqual(searchWords('  ELDEN RİNG’i Şöyle %_ '), ['elden', 'ring', 'i', 'soyle']);
   assert.deepEqual(searchWords(undefined), []);
+});
+
+test('veritabanı adresi kopyalandığı biçimde yapıştırılabilir', () => {
+  const url = 'postgresql://sahip:sifre@ornek-pooler.neon.tech/neondb?sslmode=require';
+  const clean = 'postgresql://sahip:sifre@ornek-pooler.neon.tech/neondb?sslmode=verify-full';
+  for (const text of [url, `psql "${url}"`, `# Not\nDATABASE_URL=${url}\nPGHOST=ornek`]) {
+    assert.equal(databaseUrl(text), clean);
+  }
+  assert.equal(databaseUrl('postgres://a:b@127.0.0.1:5433/c'), 'postgres://a:b@127.0.0.1:5433/c');
+  assert.equal(databaseUrl(''), undefined);
 });
