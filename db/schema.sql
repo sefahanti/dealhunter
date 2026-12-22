@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS games (
 );
 ALTER TABLE games ADD COLUMN IF NOT EXISTS screenshots TEXT[] NOT NULL DEFAULT '{}';
 ALTER TABLE games ADD COLUMN IF NOT EXISTS details_at TIMESTAMPTZ;  -- bilgiler Steam'den ne zaman alındı
+-- Steam'in Türkçeye çevirdiği adla kaydedilmiş oyunun bilgisi, İngilizce adıyla yeniden alınır.
+UPDATE games SET details_at = NULL WHERE title LIKE '%YÖNETMENİN SÜRÜMÜ%';
 
 -- Bir oyunun bir mağazadaki karşılığı
 CREATE TABLE IF NOT EXISTS listings (
