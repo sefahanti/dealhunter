@@ -26,7 +26,8 @@ export default function About() {
       </p>
       <p>
         Epic Games Store verileri <a href="https://store.epicgames.com/">Epic Games</a> kaynaklıdır ve{' '}
-        <a href="https://egdata.app/">egdata.app</a> tarafından derlenir.
+        <a href="https://egdata.app/">egdata.app</a> tarafından derlenir. Epic'teki bir fiyat değişikliği buraya gecikmeli
+        yansıyabilir.
       </p>
 
       <h2>Dolar fiyatları TL'ye nasıl çevriliyor?</h2>
