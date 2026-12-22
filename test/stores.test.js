@@ -173,10 +173,11 @@ test('Xbox: kimliği bilinen oyun yeniden aranmaz', async () => {
 });
 
 test('Epic: anahtarı gönderir, adı tutan ana oyunun TL fiyatını alır', async () => {
-  process.env.EGDATA_API_KEY = 'deneme';
+  process.env.EGDATA_API_KEY = 'deneme\n'; // yapıştırırken satır sonu karışabilir
   const fetch = mockFetch({
     data: [
       { id: 'b', title: 'Hades II', productSlug: 'hades-ii', price: { currencyCode: 'TRY', precision: 2, originalPrice: 50000, discountPrice: 50000 } },
+      { id: 'c', title: 'Hades', productSlug: 'eski-kayit', price: { currencyCode: 'TRY', precision: 2, originalPrice: 0, discountPrice: 0 } },
       { id: 'a', title: 'Hades', productSlug: 'hades/home', price: { currencyCode: 'TRY', precision: 2, originalPrice: 40000, discountPrice: 10000 } },
     ],
   });
@@ -185,8 +186,13 @@ test('Epic: anahtarı gönderir, adı tutan ana oyunun TL fiyatını alır', asy
   assert.deepEqual(price(offer), ['TRY', 10000, 40000, 75]);
   assert.equal(offer.url, 'https://store.epicgames.com/tr/p/hades');
   const [url, options] = fetch.mock.calls[0].arguments;
-  assert.match(url, /\/search\?title=Hades&country=TR&offerType=BASE_GAME/);
+  assert.match(url, /^https:\/\/api\.egdata\.app\/v1\/search\?title=Hades&country=TR&offerType=BASE_GAME/);
   assert.equal(options.headers['X-API-Key'], 'deneme');
+});
+
+test('Epic: sayfa adresi bilinmeyen oyunun linki aramaya gider', () => {
+  assert.equal(epic.productUrl({ title: 'Hades', offerMappings: [{ pageSlug: 'hades' }] }), 'https://store.epicgames.com/tr/p/hades');
+  assert.equal(epic.productUrl({ title: 'Black Myth: Wukong', productSlug: '[]' }), 'https://store.epicgames.com/tr/browse?q=Black%20Myth%3A%20Wukong');
 });
 
 test('Epic: anahtar yoksa mağaza atlanır', () => {
