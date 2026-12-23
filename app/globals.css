@@ -412,6 +412,7 @@ main > .gifts { margin-top: var(--gap); }
 .shopping-title a:hover, .basket li a:hover { text-decoration: underline; }
 .shopping small, .basket small { color: var(--muted); }
 .shopping .price, .basket .price { justify-self: end; }
+:is(.shopping, section) + .hint { margin-top: 14px; }
 .shopping-none { grid-column: 3 / 6; color: var(--muted); text-align: right; }
 .hints { display: grid; gap: 8px; margin-top: 22px; max-width: 70ch; color: var(--soft); }
 .hints li { padding-left: 18px; position: relative; }
