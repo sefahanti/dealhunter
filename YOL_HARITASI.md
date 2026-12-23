@@ -12,7 +12,7 @@ Yeni bir Claude sohbetinde devam etmek için: GitHub adresini ver ve "YOL_HARITA
 - [x] Affiliate altyapısı ve tıklama sayımı
 - [x] Otomatik toplama, testler, yayın rehberi
 - [x] Yayında: https://dealhunter-gray.vercel.app (22 Aralık 2026)
-- [x] Oyun listesi 43'ten 1.433'e çıktı ve artık kendiliğinden büyüyor (23 Aralık 2026). Fiyatı bulunan oyun: Steam 1.433, Xbox 638, Epic 420, Green Man Gaming 340, GOG 317
+- [x] Oyun listesi 43'ten 1.550'ye çıktı ve artık kendiliğinden büyüyor (23 Aralık 2026). Fiyatı bulunan oyun: Steam 1.550, Xbox 804, Epic 430, Green Man Gaming 365, GOG 357
 
 ## Sıradaki fikirler
 

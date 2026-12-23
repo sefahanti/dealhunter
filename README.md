@@ -1,6 +1,6 @@
 # dealhunter
 
-Türkiye'de popüler 1.400'den fazla oyunun mağaza fiyatlarını yan yana gösteren karşılaştırma sitesi.
+Türkiye'de popüler 1.500'den fazla oyunun mağaza fiyatlarını yan yana gösteren karşılaştırma sitesi.
 
 **Canlı site: https://dealhunter-gray.vercel.app**
 

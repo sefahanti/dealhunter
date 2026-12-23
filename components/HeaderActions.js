@@ -6,17 +6,18 @@ import { useEffect, useRef } from 'react';
 import Icon from './Icon.js';
 import { notify, signOut, useCompare, useSession, useWatchlist } from './saved.js';
 
+const withCount = (label, count) => (count ? `${label}, ${count} oyun` : label);
+
 export function SavedLinks() {
   const watched = useWatchlist().length;
   const compared = useCompare().length;
   return (
     <>
-      <Link href="/karsilastir" className="header-link" data-hide-small>
+      <Link href="/karsilastir" className="header-link" aria-label={withCount('Karşılaştırma', compared)} data-hide-small>
         <Icon name="compare" />
-        <span className="sr-only">Karşılaştırma</span>
         {compared > 0 && <span className="count">{compared}</span>}
       </Link>
-      <Link href="/takip" className="header-link" data-hide-small>
+      <Link href="/takip" className="header-link" aria-label={withCount('Takip listem', watched)} data-hide-small>
         <Icon name="heart" />
         <span>Takip listem</span>
         {watched > 0 && <span className="count">{watched}</span>}

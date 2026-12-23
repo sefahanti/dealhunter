@@ -62,7 +62,7 @@ export default async function GamePage({ params }) {
 
   return (
     <article className="game">
-      {game.hero_url && <img className="backdrop" src={game.hero_url} alt="" />}
+      {game.hero_url && <div className="backdrop" style={{ backgroundImage: `url("${game.hero_url}")` }} />}
 
       <header className="game-head">
         <div>

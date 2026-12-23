@@ -50,7 +50,7 @@ async function Result({ profile }) {
       </p>
     );
   }
-  const { games, others } = list;
+  const { games, others, hidden } = list;
   const watchable = games.filter((game) => game.best).map((game) => ({ slug: game.slug, price: game.best.try_minor }));
   return (
     <>
@@ -70,6 +70,9 @@ async function Result({ profile }) {
           <ShoppingList games={others} />
         </section>
       )}
+      {hidden > 0 && (
+        <p className="hint">Listende {hidden} oyun daha var: ücretsiz, henüz çıkmamış ya da Türkiye'de satışta değil.</p>
+      )}
     </>
   );
 }
@@ -80,7 +83,7 @@ async function loadList(profile) {
   const found = await gamesWithOffers(db, { appids });
   const known = new Set(found.map((game) => game.appid));
   const missing = appids.filter((appid) => !known.has(appid));
-  if (!missing.length) return { games: found.map(toListGame), others: [] };
+  if (!missing.length) return { games: found.map(toListGame), others: [], hidden: 0 };
 
   const [steamGames, rate] = await Promise.all([fetchSteamGames(missing), dollarRate(db)]);
   if (steamGames.length) await requestGames(db, steamGames.map((game) => game.appid));
@@ -88,7 +91,7 @@ async function loadList(profile) {
     const toTry = (minor) => Math.round(minor * (game.currency === 'TRY' ? 1 : rate));
     const url = `https://store.steampowered.com/app/${game.appid}/`;
     const price = { try_minor: toTry(game.amountMinor), list_try_minor: toTry(game.listMinor), discount_pct: game.discountPct };
-    return { slug: null, title: game.title, cover_url: null, steam_minor: price.try_minor, best: { store: 'steam', on_pc: true, url, ...price } };
+    return { slug: null, title: game.title, cover_url: game.coverUrl, steam_minor: price.try_minor, best: { store: 'steam', on_pc: true, url, ...price } };
   });
-  return { games: found.map(toListGame), others };
+  return { games: found.map(toListGame), others, hidden: missing.length - others.length };
 }

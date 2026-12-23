@@ -9,6 +9,7 @@ import Icon from './Icon.js';
 import PriceTag from './PriceTag.js';
 
 const TURN_MS = 7000;
+const hide = (event) => (event.currentTarget.hidden = true); // görsel yüklenemezse zemin rengi kalır
 
 // Vitrin: popüler oyunların mağazalar arasındaki fiyat farkı
 export default function Hero({ games }) {
@@ -40,7 +41,7 @@ export default function Hero({ games }) {
       onBlur={() => setHeld(false)}
     >
       <div className="hero-stage">
-        {games.map((item, i) => near(i) && <img key={item.slug} src={item.hero_url} alt="" data-shown={i === index} />)}
+        {games.map((item, i) => near(i) && <img key={item.slug} src={item.hero_url} alt="" data-shown={i === index} onError={hide} />)}
         <div className="hero-text">
           <h2>
             <Link href={`/oyun/${game.slug}`}>{game.title}</Link>

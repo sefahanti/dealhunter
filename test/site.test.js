@@ -112,10 +112,11 @@ test('Steam istek listesi: gizli liste, olmayan profil ve anlaşılmayan yazı a
 });
 
 test('sitede olmayan oyunların Steam fiyatı alınır, ücretsiz olanlar atlanır', async () => {
-  const item = { success: 1, visible: true, type: 0, best_purchase_option: { final_price_in_cents: '500', original_price_in_cents: '1000', formatted_final_price: '$5.00', discount_pct: 50 } };
+  const assets = { asset_url_format: 'apps/1/${FILENAME}', header: 'k.jpg' };
+  const item = { success: 1, visible: true, type: 0, assets, best_purchase_option: { final_price_in_cents: '500', original_price_in_cents: '1000', formatted_final_price: '$5.00', discount_pct: 50 } };
   mock.method(globalThis, 'fetch', async () => reply({ response: { store_items: [{ ...item, appid: 1, name: 'A' }, { ...item, appid: 2, name: 'B', is_free: true }] } }));
   assert.deepEqual(await fetchSteamGames([1, 2]), [
-    { appid: 1, title: 'A', currency: 'USD', amountMinor: 500, listMinor: 1000, discountPct: 50, saleEndsAt: null },
+    { appid: 1, title: 'A', coverUrl: 'https://shared.fastly.steamstatic.com/store_item_assets/apps/1/k.jpg', currency: 'USD', amountMinor: 500, listMinor: 1000, discountPct: 50, saleEndsAt: null },
   ]);
 });
 

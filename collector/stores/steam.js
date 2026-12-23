@@ -1,10 +1,9 @@
 // Steam: oyun kataloğu, oyun bilgileri ve Türkiye fiyatları (dolar).
 // Tek istekte yüzlerce oyun geldiği için bütün liste her seferinde baştan okunur.
 import { genreNames } from '../../lib/genres.js';
-import { isListable, itemsUrl, priceOf, steamUrl } from '../../lib/steam-api.js';
+import { imageUrl, isListable, itemsUrl, MEDIA, priceOf, steamUrl } from '../../lib/steam-api.js';
 import { get, sleep } from '../http.js';
 
-const MEDIA = 'https://shared.fastly.steamstatic.com/store_item_assets/';
 const TRAILERS = 'https://video.fastly.steamstatic.com/store_trailers/';
 const PAGE = 1000;
 const PRICE_BATCH = 100;
@@ -60,8 +59,7 @@ export async function* fetchDetails(appids) {
 }
 
 export function parseDetails(item, title) {
-  const { assets = {}, basic_info: info = {}, reviews, release = {} } = item;
-  const image = (name) => (name ? MEDIA + assets.asset_url_format.replace('${FILENAME}', name) : null);
+  const { assets, basic_info: info = {}, reviews, release = {} } = item;
   const trailer = item.trailers?.highlights?.[0]?.microtrailer?.find((video) => video.type === 'video/mp4');
   return {
     appid: item.appid,
@@ -75,9 +73,9 @@ export function parseDetails(item, title) {
     turkish: turkishSupport(item.supported_languages),
     reviewPct: reviews?.summary_filtered?.percent_positive ?? null,
     reviewCount: reviews?.summary_filtered?.review_count ?? null,
-    coverUrl: image(assets.header),
-    posterUrl: image(assets.library_capsule),
-    heroUrl: image(assets.library_hero),
+    coverUrl: imageUrl(assets, 'header'),
+    posterUrl: imageUrl(assets, 'library_capsule'),
+    heroUrl: imageUrl(assets, 'library_hero'),
     trailerUrl: trailer ? TRAILERS + trailer.filename : null,
     screenshots: (item.screenshots?.all_ages_screenshots ?? [])
       .slice(0, 8)
