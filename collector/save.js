@@ -80,11 +80,14 @@ export async function knownProducts(db, store) {
   return new Map(rows.map((row) => [row.game_id, row.store_product_id]));
 }
 
-// Bu mağazada bulunamadığı son iki haftada görülmüş oyunlar yeniden aranmaz.
-export async function recentlyMissed(db, store) {
+// Bu mağazada adıyla yeniden aranması gerekmeyenler: satışta olanlar ve bulunamadığı son iki haftada görülenler.
+// Arama kuralı (version) değiştiyse hepsi bir kez daha aranır.
+export async function settledGames(db, store, version) {
   const { rows } = await db.query(
-    "SELECT game_id FROM lookups WHERE store = $1 AND searched_at > now() - interval '14 days'",
-    [store],
+    `SELECT k.game_id FROM lookups k
+     LEFT JOIN listings l ON l.game_id = k.game_id AND l.store = k.store AND l.available
+     WHERE k.store = $1 AND k.version = $2 AND (l.id IS NOT NULL OR k.searched_at > now() - interval '14 days')`,
+    [store, version],
   );
   return new Set(rows.map((row) => row.game_id));
 }
@@ -137,11 +140,11 @@ export async function markMissing(db, store, gameIds) {
   await db.query('UPDATE listings SET available = false WHERE store = $1 AND game_id = ANY ($2::int[])', [store, gameIds]);
 }
 
-export async function saveLookups(db, store, gameIds) {
+export async function saveLookups(db, store, gameIds, version) {
   await db.query(
-    `INSERT INTO lookups (game_id, store) SELECT unnest($2::int[]), $1
-     ON CONFLICT (game_id, store) DO UPDATE SET searched_at = now()`,
-    [store, gameIds],
+    `INSERT INTO lookups (game_id, store, version) SELECT unnest($2::int[]), $1, $3
+     ON CONFLICT (game_id, store) DO UPDATE SET searched_at = now(), version = EXCLUDED.version`,
+    [store, gameIds, version],
   );
 }
 

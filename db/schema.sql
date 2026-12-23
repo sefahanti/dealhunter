@@ -96,13 +96,14 @@ FROM (
 ) last
 WHERE last.listing_id = listings.id AND listings.currency IS NULL;
 
--- Epic ve Xbox'ta oyunlar tek tek aranır; bulunamayanın ne zaman arandığı
+-- Epic ve Xbox'ta oyunlar tek tek aranır; hangi oyunun ne zaman, hangi arama kuralıyla arandığı
 CREATE TABLE IF NOT EXISTS lookups (
   game_id     INTEGER NOT NULL REFERENCES games (id) ON DELETE CASCADE,
   store       TEXT NOT NULL,
   searched_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (game_id, store)
 );
+ALTER TABLE lookups ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 1;
 
 -- Steam istek listelerinde görülüp sitede olmayan oyunlar. Bir sonraki toplamada eklenir.
 CREATE TABLE IF NOT EXISTS game_requests (

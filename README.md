@@ -38,7 +38,7 @@ flowchart LR
 - **Fiyat geçmişine yalnızca değişiklik yazılır.** Günlük seri, sorgu sırasında `generate_series` ile üretilir.
 - **Oyunlar ancak adı birebir tutarsa eşleştirilir.** GOG'da "Witcher 3" araması ilk sırada 0 TL'lik mod aracını veriyor; en üstteki sonucu almak yanlış fiyat gösterirdi. Aynı adlı eski ve yeni sürümler çıkış yılıyla ayrılır.
 - **Mağazalar birbirinden bağımsızdır.** Biri hata verirse diğerleri güncellenir. Üç gündür kontrol edilemeyen fiyat siteden düşer.
-- **Yalnızca konsolda çalışan sürümler PC fiyatlarıyla kıyaslanmaz.** Xbox Play Anywhere oyunları tek alışverişle PC'de de oynandığı için kıyaslamaya girer.
+- **Yalnızca konsolda çalışan sürümler PC fiyatlarıyla kıyaslanmaz.** Xbox mağazasındaki PC sürümleri ve Play Anywhere oyunları kıyaslamaya girer.
 
 ## Kendi bilgisayarında çalıştırma
 

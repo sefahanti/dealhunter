@@ -25,8 +25,8 @@ export default function About() {
         beğenilme oranları Steam'den gelir.
       </p>
       <p>
-        Xbox'taki bazı oyunlar tek alışverişle hem konsolda hem Windows PC'de oynanır (Xbox Play Anywhere). Bunlar PC
-        fiyatlarıyla birlikte karşılaştırılır. Yalnızca konsolda çalışanlar ayrı gösterilir.
+        Xbox mağazasındaki oyunların bir kısmı Windows PC'de de oynanır. Bunlar PC fiyatlarıyla birlikte karşılaştırılır.
+        Yalnızca konsolda çalışanlar ayrı gösterilir.
       </p>
       <p>
         Epic Games Store verileri <a href="https://store.epicgames.com/">Epic Games</a> kaynaklıdır ve{' '}

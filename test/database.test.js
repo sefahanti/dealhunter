@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import {
-  knownProducts, loadGames, markMissing, pinGames, recentlyMissed, saveGames, saveGiveaways, saveLookups, saveOffers,
+  knownProducts, loadGames, markMissing, pinGames, saveGames, saveGiveaways, saveLookups, saveOffers, settledGames,
   savePopularity, saveRate, takeRequests,
 } from '../collector/save.js';
 import { storeLink } from '../lib/affiliate.js';
@@ -79,10 +79,22 @@ test('istek listesinden gelen oyunlar bir kez alınır', async () => {
 });
 
 test('mağazada bulunamayan oyun iki hafta yeniden aranmaz', async () => {
-  await saveLookups(db, 'epic', [hades.id]);
-  assert.deepEqual([...(await recentlyMissed(db, 'epic'))], [hades.id]);
+  await saveLookups(db, 'epic', [hades.id], 2);
+  assert.deepEqual([...(await settledGames(db, 'epic', 2))], [hades.id]);
+  assert.equal((await settledGames(db, 'epic', 3)).size, 0); // arama kuralı değişince yeniden aranır
   await db.query("UPDATE lookups SET searched_at = now() - interval '15 days'");
-  assert.equal((await recentlyMissed(db, 'epic')).size, 0);
+  assert.equal((await settledGames(db, 'epic', 2)).size, 0);
+});
+
+test('mağazada bulunan oyun satışta kaldıkça yeniden aranmaz', async () => {
+  await db.query('BEGIN');
+  await saveOffer(db, 'xbox', offer(hades, 1000));
+  await saveLookups(db, 'xbox', [hades.id], 2);
+  await db.query("UPDATE lookups SET searched_at = now() - interval '15 days'");
+  assert.deepEqual([...(await settledGames(db, 'xbox', 2))], [hades.id]);
+  await markMissing(db, 'xbox', [hades.id]);
+  assert.equal((await settledGames(db, 'xbox', 2)).size, 0);
+  await db.query('ROLLBACK');
 });
 
 test('fiyat geçmişine yalnızca değişiklikler yazılır', async () => {
@@ -115,7 +127,7 @@ test("PC'de de oynanan Xbox oyunu (Play Anywhere) PC kıyasına girer", async ()
   await saveXbox(true);
   assert.equal((await listGames(db, { words: ['cyberpunk'] }))[0].store_count, 3);
   assert.equal((await listGames(db, { words: ['cyberpunk'] }))[0].store, 'xbox');
-  assert.equal(storeAt((await gameOffers(db, cyberpunk.id))[0]), "Xbox'ta (PC'de de oynanır)");
+  assert.equal(storeAt((await gameOffers(db, cyberpunk.id))[0]), "Xbox'ta (PC'de oynanır)");
   await saveXbox(false);
   assert.equal((await listGames(db, { words: ['cyberpunk'] }))[0].store, 'gog');
   assert.equal(storeAt((await gameOffers(db, cyberpunk.id))[0]), "Xbox'ta (konsol)");

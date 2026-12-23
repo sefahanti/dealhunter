@@ -17,7 +17,7 @@ export async function collect({ games, known, due, until }) {
   const headers = { 'X-API-Key': process.env.EGDATA_API_KEY.trim() };
   const offers = [];
   const checked = [];
-  for (const game of [...games.filter((g) => known.has(g.id)), ...due]) {
+  for (const game of [...games.filter((g) => known.has(g.id)), ...due.filter((g) => !known.has(g.id))]) {
     if (Date.now() > until) break;
     const next = Date.now() + EVERY_MS;
     const query = new URLSearchParams({
@@ -35,7 +35,7 @@ export async function collect({ games, known, due, until }) {
     if (match) offers.push({ gameId: game.id, productId: match.id, url: productUrl(match), ...priceOf(match, now) });
     await sleep(Math.max(0, next - Date.now()));
   }
-  return { offers, checked };
+  return { offers, checked, searched: checked };
 }
 
 // Aynı adla süresi dolmuş ön sipariş kayıtları da gelir, onların fiyatı eskidir.

@@ -32,7 +32,7 @@ export default function GameCard({ game, eager, showEnd }) {
 // Türkiye'de oyuncuların çoğu önce Steam'e bakar, kıyas ona göre yapılır.
 function priceNote(game) {
   if (game.on_pc === false) return 'Yalnızca konsolda oynanır';
-  if (game.store_count === 1) return `Yalnızca ${STORES[game.store].at}`;
+  if (game.store_count === 1) return 'Başka mağazada bulamadık';
   if (game.store === 'steam') return `${game.store_count} mağaza içinde en ucuzu`;
   const saving = (game.steam_minor ?? 0) - game.try_minor;
   if (saving < 100) return `${game.store_count} mağaza içinde en ucuzu`;

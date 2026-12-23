@@ -12,7 +12,7 @@ Yeni bir Claude sohbetinde devam etmek için: GitHub adresini ver ve "YOL_HARITA
 - [x] Affiliate altyapısı ve tıklama sayımı
 - [x] Otomatik toplama, testler, yayın rehberi
 - [x] Yayında: https://dealhunter-gray.vercel.app (22 Aralık 2026)
-- [x] Oyun listesi 43'ten 1.425'e çıktı ve artık kendiliğinden büyüyor (23 Aralık 2026). Fiyatı bulunan oyun: Steam 1.425, Xbox 636, Green Man Gaming 339, GOG 317, Epic 359 (Epic araması sürüyor)
+- [x] Oyun listesi 43'ten 1.433'e çıktı ve artık kendiliğinden büyüyor (23 Aralık 2026). Fiyatı bulunan oyun: Steam 1.433, Xbox 638, Epic 420, Green Man Gaming 340, GOG 317
 
 ## Sıradaki fikirler
 
@@ -27,10 +27,10 @@ Yeni bir Claude sohbetinde devam etmek için: GitHub adresini ver ve "YOL_HARITA
 - JavaScript (ESM), Next.js, Postgres. Redis yok; sayfalar 15 dakika önbellekte kaldığı için gerekmiyor.
 - Para tam sayı olarak kuruş/sent tutulur. Geçmişe yalnızca değişiklik yazılır.
 - Oyun listesi Steam'in Türkiye popülerlik sırasından gelir (`collector/index.js`: ilk 1.500 kayıt okunur, sitede en çok 3.000 oyun durur). `collector/games.json` yalnızca ilk 43 oyunun adresini sabitler.
-- Mağaza eşleşmesi yalnızca ad birebir tutarsa kabul edilir. GOG ve Xbox'ta çıkış yılı 8 yıldan fazla ayrıysa eşleşmez, yoksa Resident Evil 2'nin 1998 sürümü yenisiyle karışır (`collector/match.js`).
+- Mağaza eşleşmesi yalnızca ad birebir tutarsa kabul edilir; "(PC)" ve "Standard Edition" gibi ekler sayılmaz. GOG ve Xbox'ta çıkış yılı 8 yıldan fazla ayrıysa eşleşmez, yoksa Resident Evil 2'nin 1998 sürümü yenisiyle karışır (`collector/match.js`). Bu kural değişirse `SEARCH_VERSION` artırılır, bütün oyunlar yeniden aranır.
 - Toplama 20 dakikaya sığmak zorunda (`topla.yml`). Epic ve Xbox oyunları tek tek arar, 13 dakikada kalanı sonraki tura bırakır. Bulunamayan oyun 14 gün sonra yeniden aranır (`lookups` tablosu).
 - Takip listesi, karşılaştırma ve görünen ad tarayıcıda durur (`localStorage`), sunucuya gitmez.
-- Yalnızca konsolda çalışan sürümler PC fiyatlarıyla kıyaslanmaz. Xbox Play Anywhere oyunları PC'de de oynandığı için kıyaslanır (`listings.on_pc`).
+- Yalnızca konsolda çalışan sürümler PC fiyatlarıyla kıyaslanmaz. Xbox mağazasındaki PC sürümleri ve Play Anywhere oyunları kıyaslanır (`listings.on_pc`).
 - Tablo değişikliği `db/schema.sql` dosyasına yazılır. Vercel her yayından önce `npm run setup` çalıştırır (`vercel-build`), böylece kod ile tablolar uyumlu kalır.
 - Yeni mağaza: `collector/stores/` içine `id` ve `collect({ games, known, due, until })` veren bir dosya, `lib/stores.js` içine bir satır, `collector/index.js` içindeki `stores` dizisine ekleme, `app/globals.css` içine renk.
 - Tasarım: koyu, oyun mağazası havasında (23 Aralık'ta beyaz tasarımın yerine geçti). Turuncu düğmelerde, yeşil tonları indirimde kullanılır; indirim büyüdükçe etiket parlaklaşır. Her mağazanın bir rengi var; renk körleri de ayırt edebilsin diye ölçülerek seçildi. Renkler `app/globals.css` dosyasının başında.
@@ -44,7 +44,7 @@ Steam'in robots.txt dosyası kullanılan adresi yasaklamıyor; GOG ve Xbox adres
 |---|---|---|
 | Steam | Çalışıyor | Türkiye fiyatı dolar. Popülerlik sırası, fiyat, etiket, yorum, görsel ve istek listesi anahtarsız alınıyor (`lib/steam-api.js`). İstek listesi yalnızca herkese açıksa okunur |
 | GOG | Çalışıyor | TL. Bütün katalog 87 sayfada okunur |
-| Xbox | Çalışıyor | TL. Ürün adla bulunur, kimliği saklanır; fiyatlar 20'şer alınır. `XPA` işareti olan oyun PC'de de oynanır |
+| Xbox | Çalışıyor | TL. Ürün adla bulunur, kimliği saklanır; fiyatlar 20'şer alınır. Arama ™ işaretine takılıyor, o yüzden ad işaretli ve işaretsiz denenir. `XPA` işareti olan oyun PC'de de oynanır; PC sürümü ayrı ürün de olabilir |
 | Green Man Gaming | Çalışıyor | Dolar, Türkiye fiyatı. Bütün oyunlar tek dosyada, Steam numarasıyla |
 | TCMB | Çalışıyor | Günlük dolar kuru |
 | Epic ücretsiz oyunlar | Çalışıyor | Epic'in herkese açık adresi |

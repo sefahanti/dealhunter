@@ -5,7 +5,7 @@ import { afterEach, beforeEach, mock, test } from 'node:test';
 import { parseUsdRate } from '../collector/fx.js';
 import { parseGiveaways } from '../collector/giveaways.js';
 import { get } from '../collector/http.js';
-import { sameTitle } from '../collector/match.js';
+import { sameEra, sameTitle } from '../collector/match.js';
 import * as epic from '../collector/stores/epic.js';
 import * as gmg from '../collector/stores/gmg.js';
 import * as gog from '../collector/stores/gog.js';
@@ -208,17 +208,43 @@ test('Xbox: Play Anywhere işareti yoksa oyun yalnızca konsolda sayılır', asy
 test('Xbox: kimliği bilinen oyun yeniden aranmaz, satışta değilse bakılmış sayılır', async () => {
   const fetch = mockFetch({ Products: [] });
   const result = await xbox.collect(round([{ id: 1, slug: 'x', title: 'Cyberpunk 2077' }], { known: [[1, 'BX3M8L83BBRW']] }));
-  assert.deepEqual(result, { offers: [], checked: [1] });
+  assert.deepEqual(result, { offers: [], checked: [1], searched: [] });
   assert.equal(fetch.mock.callCount(), 1);
   assert.match(fetch.mock.calls[0].arguments[0], /bigIds=BX3M8L83BBRW&market=TR/);
+});
+
+test('Xbox: ™ işaretiyle ve sondaki sayı atılarak da arar', async () => {
+  const fetch = mockFetch({ Results: [] }, { Results: [] }, {
+    Results: [{ Products: [{ ProductId: 'A', Type: 'Game', Title: 'Titanfall™ 2: Ultimate Edition' }, { ProductId: 'B', Type: 'Game', Title: 'Titanfall™ 2' }] }],
+  }, { Products: [] });
+  await xbox.collect(round([{ id: 1, slug: 'x', title: 'Titanfall® 2' }]));
+  const urls = fetch.mock.calls.map((call) => new URL(call.arguments[0]).searchParams);
+  assert.deepEqual(urls.slice(0, 3).map((params) => params.get('query')), ['Titanfall® 2', 'Titanfall 2', 'Titanfall']);
+  assert.equal(urls[3].get('bigIds'), 'B');
+});
+
+test('Xbox: PC ve konsol sürümü ayrı ürünse PC sürümünü, satışta olmayan kaydın yerine satılanı alır', async () => {
+  const game = (ProductId, Title) => ({ ProductId, Type: 'Game', Title });
+  const product = (ProductId, amount, platform) => ({
+    ProductId,
+    DisplaySkuAvailabilities: amount
+      ? [{ Availabilities: [xboxPrice('TRY', amount, 1000, { Conditions: { ClientConditions: { AllowedPlatforms: [{ PlatformName: platform }] } } })] }]
+      : [],
+  });
+  mockFetch(
+    { Results: [{ Products: [game('BOS', 'DOOM Eternal'), game('KONSOL', 'DOOM Eternal Standard Edition'), game('PC', 'DOOM Eternal Standard Edition (PC)')] }] },
+    { Products: [product('BOS'), product('KONSOL', 400, 'Windows.Xbox'), product('PC', 500, 'Windows.Desktop')] },
+  );
+  const { offers } = await xbox.collect(round([{ id: 1, slug: 'x', title: 'DOOM Eternal' }]));
+  assert.deepEqual(offers.map((offer) => [offer.productId, offer.amountMinor, offer.onPc]), [['PC', 50000, true]]);
 });
 
 test('Xbox ve Epic: süre dolunca aranmayan oyunlar bakılmış sayılmaz', async () => {
   process.env.EGDATA_API_KEY = 'deneme';
   const fetch = mockFetch();
   const late = round([{ id: 1, slug: 'x', title: 'Hades' }], { until: 0 });
-  assert.deepEqual(await xbox.collect(late), { offers: [], checked: [] });
-  assert.deepEqual(await epic.collect(late), { offers: [], checked: [] });
+  assert.deepEqual(await xbox.collect(late), { offers: [], checked: [], searched: [] });
+  assert.deepEqual(await epic.collect(late), { offers: [], checked: [], searched: [] });
   delete process.env.EGDATA_API_KEY;
   assert.equal(fetch.mock.callCount(), 0);
 });
@@ -333,6 +359,32 @@ test('Ad karşılaştırması işaretlere ve aksanlara takılmaz, devam oyunlar�
   assert.ok(sameTitle('Mount & Blade: Warband', 'Mount and Blade - Warband'));
   assert.ok(!sameTitle('Hades', 'Hades II'));
   assert.ok(!sameTitle('黑神话', '仙剑奇侠传')); // Latin harfi olmayan adlar da karışmaz
+});
+
+test('Aynı adlı eski ve yeni oyun yılıyla ayrılır, uydurma tarihlere bakılmaz', () => {
+  assert.ok(!sameEra(2019, 1998));
+  for (const year of [2017, 1753, 2799, 9998, NaN, undefined, null]) assert.ok(sameEra(2013, year), String(year));
+});
+
+test('Ad karşılaştırması mağazaların eklediği platform ve standart sürüm yazılarını atar', () => {
+  const same = {
+    'DOOM Eternal': ['DOOM Eternal Standard Edition (PC)'],
+    'Battlefield™ 2042': ['Battlefield™ 2042 Xbox One & Xbox Series X|S', 'Battlefield 2042 - PC'],
+    'NBA 2K27': ['NBA 2K27 (XBOX Series X|S)', 'NBA 2K27 Standard Edition'],
+    'EA SPORTS FC™ 27': ['EA SPORTS FC™ 27 Standard Edition XBOX One & XBOX Series X|S'],
+    'Cities: Skylines II': ['Cities: Skylines II - PC Edition'],
+    'Black Desert': ['Black Desert: Standard Edition'],
+    Phasmophobia: ['Phasmophobia (Game Preview)', 'Phasmophobia for Windows'],
+    'Tomb Raider Game of the Year': ['Tomb Raider: GOTY Edition'],
+    'Dying Light 2 Stay Human: Reloaded Edition': ['Dying Light 2: Stay Human - Reloaded Edition'],
+  };
+  for (const [title, others] of Object.entries(same)) for (const other of others) assert.ok(sameTitle(title, other), other);
+  const different = [
+    ['Dying Light', 'Dying Light Essentials Edition'], ['Titanfall® 2', 'Titanfall™ 2: Ultimate Edition'],
+    ['Rust', 'Rust Console Edition X|S'], ['7 Days to Die', '7 Days to Die - Console Edition (Game Preview)'],
+    ['N', 'NPC'], ['Little Nightmares II', 'Little Nightmares II Enhanced Edition'], ['Building Simulator', 'PC Building Simulator'],
+  ];
+  for (const [a, b] of different) assert.ok(!sameTitle(a, b), `${a} / ${b}`);
 });
 
 test('TCMB: dolar satış kurunu okur', () => {

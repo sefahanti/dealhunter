@@ -8,6 +8,7 @@ import { sendMessage, telegramEnabled } from '../lib/telegram.js';
 import { printReport } from '../scripts/report.js';
 import { fetchUsdRate } from './fx.js';
 import { fetchGiveaways } from './giveaways.js';
+import { SEARCH_VERSION } from './match.js';
 import * as save from './save.js';
 import * as epic from './stores/epic.js';
 import * as gmg from './stores/gmg.js';
@@ -53,9 +54,9 @@ function newSlug(game, pinned, taken) {
 
 async function collectStore(db, store, games) {
   const known = await save.knownProducts(db, store.id);
-  const missed = await save.recentlyMissed(db, store.id);
-  const due = games.filter((game) => !known.has(game.id) && !missed.has(game.id));
-  const { offers, checked } = await store.collect({ games, known, due, until });
+  const settled = store.searches ? await save.settledGames(db, store.id, SEARCH_VERSION) : new Set();
+  const due = games.filter((game) => !settled.has(game.id));
+  const { offers, checked, searched = [] } = await store.collect({ games, known, due, until });
   // Hiç fiyat gelmediyse mağaza boşalmamış, cevabın biçimi değişmiştir.
   if (!offers.length) throw new Error('hiç fiyat gelmedi, cevabın biçimi değişmiş olabilir');
 
@@ -67,8 +68,9 @@ async function collectStore(db, store, games) {
   const found = new Set(unique.map((offer) => offer.gameId));
   const missing = checked.filter((gameId) => !found.has(gameId));
   await save.markMissing(db, store.id, missing);
-  if (store.searches) await save.saveLookups(db, store.id, missing);
-  const waiting = store.searches ? due.filter((game) => !checked.includes(game.id)).length : 0;
+  await save.saveLookups(db, store.id, searched, SEARCH_VERSION);
+  const done = new Set(searched);
+  const waiting = store.searches ? due.filter((game) => !done.has(game.id)).length : 0;
   return `${unique.length} oyun, ${changed} yeni fiyat${waiting ? `, ${waiting} oyun sonraki turda aranacak` : ''}`;
 }
 
