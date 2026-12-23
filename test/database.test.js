@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
-import { findGames, knownProducts, markMissing, saveGame, saveGiveaways, saveOffer, saveRate } from '../collector/save.js';
+import {
+  knownProducts, loadGames, markMissing, pinGames, recentlyMissed, saveGames, saveGiveaways, saveLookups, saveOffers,
+  savePopularity, saveRate, takeRequests,
+} from '../collector/save.js';
 import { storeLink } from '../lib/affiliate.js';
 import { answer, sendDueAlerts, startCode } from '../lib/alerts.js';
 import { databaseUrl } from '../lib/db.js';
@@ -20,35 +23,74 @@ const offer = (game, amountMinor, listMinor = 4499, currency = 'USD') => ({
   currency, amountMinor, listMinor, discountPct: Math.round((1 - amountMinor / listMinor) * 100),
 });
 
+const saveOffer = (db, store, one) => saveOffers(db, store, [one]);
+
+const details = (appid, slug, title, fields = {}) => ({
+  appid, slug, title, description: '', developer: 'D', publisher: 'P', releaseDate: '2020-12-09', genres: [], features: [],
+  turkish: 0, reviewPct: 90, reviewCount: 1000, coverUrl: null, posterUrl: null, heroUrl: null, trailerUrl: null, screenshots: [],
+  ...fields,
+});
+
 before(async () => {
   db = new PGlite();
   const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8');
   await db.exec(schema);
   await db.exec(schema); // ikinci kez çalıştırmak hata vermemeli
-  const details = { coverUrl: null, screenshots: [], description: '', releaseDate: '2020-12-09' };
-  cyberpunk = await saveGame(db, 'cyberpunk-2077', { ...details, title: 'Cyberpunk 2077', genres: ['RYO'] });
-  hades = await saveGame(db, 'hades', { ...details, title: 'Hades', genres: ['Aksiyon'] });
+  await saveGames(db, [
+    details(1091500, 'cyberpunk-2077', 'Cyberpunk 2077', { genres: ['RYO', 'FPS'], features: ['tek'], turkish: 2 }),
+    details(1145360, 'hades', 'Hades', { genres: ['Aksiyon'] }),
+  ]);
+  const games = await loadGames(db);
+  cyberpunk = games.get(1091500);
+  hades = games.get(1145360);
   await saveRate(db, { currency: 'USD', date: '2026-12-21', rate: 51.4406 });
 });
 after(() => db.close());
 
-test('oyun bilgileri ayda bir yenilenir', async () => {
-  const fresh = async () => (await findGames(db, ['hades', 'yok'])).get('hades').fresh;
-  assert.equal(await fresh(), true);
-  await db.query("UPDATE games SET details_at = now() - interval '31 days' WHERE slug = 'hades'");
-  assert.equal(await fresh(), false);
-  const again = await saveGame(db, 'hades', { title: 'Hades', coverUrl: 'yeni', screenshots: ['a'], description: '', genres: ['Aksiyon'], releaseDate: null });
-  assert.equal(again.id, hades.id);
-  assert.equal(await fresh(), true);
+test('oyun bilgileri haftada bir yenilenir, adresi ve kaydı değişmez', async () => {
+  const load = async () => (await loadGames(db)).get(1145360);
+  assert.deepEqual([(await load()).fresh, (await load()).year], [true, 2020]);
+  await db.query("UPDATE games SET details_at = now() - interval '8 days' WHERE slug = 'hades'");
+  assert.equal((await load()).fresh, false);
+  await saveGames(db, [details(1145360, 'baska-adres', 'Hades', { genres: ['Aksiyon'], screenshots: ['a', 'b'] })]);
+  const again = await load();
+  assert.deepEqual([again.id, again.slug, again.fresh], [hades.id, 'hades', true]);
+  const { rows } = await db.query("SELECT screenshots, genres FROM games WHERE slug = 'hades'");
+  assert.deepEqual(rows[0], { screenshots: ['a', 'b'], genres: ['Aksiyon'] });
+});
+
+test('popülerlik sırası her seferinde baştan yazılır', async () => {
+  const ranks = async () => (await db.query('SELECT popularity FROM games ORDER BY id')).rows.map((r) => r.popularity);
+  await savePopularity(db, [1145360, 99, 1091500]);
+  assert.deepEqual(await ranks(), [3, 1]);
+  assert.deepEqual([...(await loadGames(db)).keys()], [1145360, 1091500]);
+  await savePopularity(db, [1091500]);
+  assert.deepEqual(await ranks(), [1, null]);
+});
+
+test('istek listesinden gelen oyunlar bir kez alınır', async () => {
+  await db.query('INSERT INTO game_requests (appid) VALUES (10), (20)');
+  assert.deepEqual((await takeRequests(db, 5)).sort(), [10, 20]);
+  assert.deepEqual(await takeRequests(db, 5), []);
+});
+
+test('mağazada bulunamayan oyun iki hafta yeniden aranmaz', async () => {
+  await saveLookups(db, 'epic', [hades.id]);
+  assert.deepEqual([...(await recentlyMissed(db, 'epic'))], [hades.id]);
+  await db.query("UPDATE lookups SET searched_at = now() - interval '15 days'");
+  assert.equal((await recentlyMissed(db, 'epic')).size, 0);
 });
 
 test('fiyat geçmişine yalnızca değişiklikler yazılır', async () => {
-  assert.equal(await saveOffer(db, 'steam', offer(cyberpunk, 4499)), true);
-  assert.equal(await saveOffer(db, 'steam', offer(cyberpunk, 4499)), false);
-  assert.equal(await saveOffer(db, 'steam', offer(cyberpunk, 1349)), true);
+  assert.equal(await saveOffer(db, 'steam', offer(cyberpunk, 4499)), 1);
+  assert.equal(await saveOffer(db, 'steam', offer(cyberpunk, 4499)), 0);
+  assert.equal(await saveOffer(db, 'steam', offer(cyberpunk, 1349)), 1);
   const { rows } = await db.query('SELECT amount_minor FROM prices ORDER BY id');
   assert.deepEqual(rows.map((r) => r.amount_minor), [4499, 1349]);
   assert.deepEqual([...(await knownProducts(db, 'steam'))], [[cyberpunk.id, `u${cyberpunk.id}`]]);
+
+  const [current] = (await db.query('SELECT amount_minor, lowest_minor, price_count FROM listings')).rows;
+  assert.deepEqual(current, { amount_minor: 1349, lowest_minor: 1349, price_count: 2 });
 });
 
 const saveXbox = (onPc) => saveOffer(db, 'xbox', { ...offer(cyberpunk, 59970, 199900, 'TRY'), onPc });
@@ -76,16 +118,25 @@ test("PC'de de oynanan Xbox oyunu (Play Anywhere) PC kıyasına girer", async ()
   assert.equal(storeAt((await gameOffers(db, cyberpunk.id))[0]), "Xbox'ta (konsol)");
 });
 
-test('eski tabloya PC bilgisi eklenince eski Xbox kayıtları konsol sayılır', async () => {
+test('eski veritabanı güncellenir: PC bilgisi, Steam numarası, güncel fiyat', async () => {
   const old = new PGlite();
   const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8');
   await old.exec(schema);
-  await old.exec(`DROP VIEW current_prices; ALTER TABLE listings DROP COLUMN on_pc;
-    INSERT INTO games (slug, title) VALUES ('a', 'A');
-    INSERT INTO listings (game_id, store, store_product_id, url) VALUES (1, 'xbox', 'x', 'u'), (1, 'steam', 's', 'u')`);
+  await old.exec(`DROP VIEW current_prices;
+    ALTER TABLE listings DROP COLUMN on_pc, DROP COLUMN currency, DROP COLUMN amount_minor, DROP COLUMN lowest_minor, DROP COLUMN price_count;
+    ALTER TABLE games DROP COLUMN appid;
+    INSERT INTO games (slug, title, details_at) VALUES ('a', 'A', now());
+    INSERT INTO listings (game_id, store, store_product_id, url) VALUES (1, 'xbox', 'x', 'u'), (1, 'steam', 's', 'u');
+    INSERT INTO prices (listing_id, currency, amount_minor, list_minor, discount_pct, recorded_at) VALUES
+      (2, 'USD', 500, 1000, 50, now() - interval '2 days'), (2, 'USD', 1000, 1000, 0, now())`);
   await old.exec(schema);
-  const { rows } = await old.query('SELECT store, on_pc FROM listings ORDER BY store');
-  assert.deepEqual(rows, [{ store: 'steam', on_pc: true }, { store: 'xbox', on_pc: false }]);
+  const { rows } = await old.query('SELECT store, on_pc, amount_minor, lowest_minor, price_count FROM listings ORDER BY store');
+  assert.deepEqual(rows, [
+    { store: 'steam', on_pc: true, amount_minor: 1000, lowest_minor: 500, price_count: 2 },
+    { store: 'xbox', on_pc: false, amount_minor: null, lowest_minor: null, price_count: 0 },
+  ]);
+  await pinGames(old, [{ slug: 'a', steam: 42 }]);
+  assert.equal((await loadGames(old)).get(42).fresh, false); // bilgisi yeni sütunlar için baştan alınacak
   await old.close();
 });
 
@@ -118,7 +169,7 @@ test('en düşük fiyat listesi, fiyatı hiç değişmemiş oyunu göstermez', a
 });
 
 test('satıştan kalkan ya da üç gündür kontrol edilemeyen fiyat gösterilmez', async () => {
-  await markMissing(db, 'xbox', []);
+  await markMissing(db, 'xbox', [cyberpunk.id]);
   assert.deepEqual((await gameOffers(db, cyberpunk.id)).map((o) => o.store), ['steam']);
   await db.query("UPDATE listings SET last_checked_at = now() - interval '4 days' WHERE store = 'steam'");
   assert.deepEqual(await gameOffers(db, cyberpunk.id), []);

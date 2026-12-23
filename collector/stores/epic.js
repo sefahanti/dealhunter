@@ -4,16 +4,22 @@ import { get, sleep } from '../http.js';
 import { discount, sameTitle, searchText } from '../match.js';
 
 const API = 'https://api.egdata.app/v1';
-const PAUSE_MS = 1200; // ücretsiz planın sınırı dakikada 60 arama
+const EVERY_MS = 1050; // ücretsiz planın sınırı dakikada 60 istek
 
 export const id = 'epic';
+export const searches = true; // oyunlar tek tek aranır
 
 export const skipReason = () => (process.env.EGDATA_API_KEY ? null : 'EGDATA_API_KEY tanımlı değil, atlandı');
 
-export async function* offers(games) {
+// known: Epic'te satıldığı bilinen oyunlar, due: orada olup olmadığına bakılacaklar.
+// İkisi de adıyla aranır; süre dolunca kalanlar bir sonraki tura bırakılır.
+export async function collect({ games, known, due, until }) {
   const headers = { 'X-API-Key': process.env.EGDATA_API_KEY.trim() };
-  for (const [i, game] of games.entries()) {
-    if (i > 0) await sleep(PAUSE_MS);
+  const offers = [];
+  const checked = [];
+  for (const game of [...games.filter((g) => known.has(g.id)), ...due]) {
+    if (Date.now() > until) break;
+    const next = Date.now() + EVERY_MS;
     const query = new URLSearchParams({
       title: searchText(game.title),
       country: 'TR',
@@ -25,28 +31,33 @@ export async function* offers(games) {
     const { data = [] } = await (await get(`${API}/search?${query}`, { headers })).json();
     const now = new Date().toISOString();
     const match = data.find((offer) => sameTitle(offer.title, game.title) && onSale(offer, now));
-    if (!match) continue; // Epic'te yok ya da Türkiye'de satılmıyor
-    const { currencyCode, precision = 2, discountPrice, originalPrice, appliedRules } = match.price;
-    // egdata'daki fiyat birkaç gün önceden kalmış olabilir. İndirimin süresi dolduysa liste fiyatı geçerlidir.
-    const ended = appliedRules?.some(({ endDate }) => endDate && endDate <= now);
-    const toMinor = (amount) => Math.round(amount * 10 ** (2 - precision));
-    const amountMinor = toMinor(ended ? originalPrice : discountPrice);
-    const listMinor = toMinor(originalPrice);
-    yield {
-      gameId: game.id,
-      productId: match.id,
-      url: productUrl(match),
-      currency: currencyCode,
-      amountMinor,
-      listMinor,
-      discountPct: discount(amountMinor, listMinor),
-    };
+    checked.push(game.id);
+    if (match) offers.push({ gameId: game.id, productId: match.id, url: productUrl(match), ...priceOf(match, now) });
+    await sleep(Math.max(0, next - Date.now()));
   }
+  return { offers, checked };
 }
 
 // Aynı adla süresi dolmuş ön sipariş kayıtları da gelir, onların fiyatı eskidir.
 const onSale = ({ price, effectiveDate, expiryDate }, now) =>
   price?.originalPrice > 0 && (effectiveDate ?? '') <= now && (expiryDate ?? '9999') > now;
+
+function priceOf({ price }, now) {
+  const { currencyCode, precision = 2, discountPrice, originalPrice, appliedRules } = price;
+  // egdata'daki fiyat birkaç gün önceden kalmış olabilir. İndirimin süresi dolduysa liste fiyatı geçerlidir.
+  const saleEndsAt = appliedRules?.map((rule) => rule.endDate).filter(Boolean).sort()[0] ?? null;
+  const ended = saleEndsAt && saleEndsAt <= now;
+  const toMinor = (amount) => Math.round(amount * 10 ** (2 - precision));
+  const amountMinor = toMinor(ended ? originalPrice : discountPrice);
+  const listMinor = toMinor(originalPrice);
+  return {
+    currency: currencyCode,
+    amountMinor,
+    listMinor,
+    discountPct: discount(amountMinor, listMinor),
+    saleEndsAt: amountMinor < listMinor ? saleEndsAt : null,
+  };
+}
 
 // Epic sayfa adresini kayda göre farklı alanlarda tutuyor. Adı henüz açıklanmamış ürünlerde "[]" yazıyor.
 export function pageSlug(offer) {

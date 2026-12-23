@@ -1,4 +1,4 @@
-// Mağaza cevapları ve dolar kuru 21-22 Aralık 2026'da okunan gerçek değerlerdir.
+// Mağaza cevapları ve dolar kuru 21-23 Aralık 2026'da okunan gerçek değerlerdir.
 // Epic'in Hades testi örnektir.
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
@@ -23,53 +23,84 @@ const mockFetch = (...replies) =>
     return reply instanceof Response ? reply : new Response(JSON.stringify(reply));
   });
 
-const collect = async (offers) => {
-  const list = [];
-  for await (const offer of offers) list.push(offer);
-  return list;
-};
-
 const price = (offer) => [offer.currency, offer.amountMinor, offer.listMinor, offer.discountPct];
 
-test('Steam: fiyatları toplu alır, satışta olmayanı atlar', async () => {
-  const fetch = mockFetch({
-    1091500: {
-      success: true,
-      data: { price_overview: { currency: 'USD', initial: 4499, final: 1349, discount_percent: 70 } },
-    },
-    570: { success: true, data: [] },
-    999: { success: false },
-  });
-  const offers = await collect(steam.offers([{ id: 1, steam: 1091500 }, { id: 2, steam: 570 }, { id: 3, steam: 999 }]));
+// Mağazalara verilen bilgiler: izlenen oyunlar, kimliği bilinenler, aranacaklar, aramanın son anı
+const round = (games, { known = [], due = games.filter((game) => !new Map(known).has(game.id)), until = Infinity } = {}) => ({
+  games, known: new Map(known), due, until,
+});
+
+const steamItem = (appid, name, fields = {}) => ({
+  appid, name, success: 1, visible: true, type: 0,
+  best_purchase_option: { final_price_in_cents: '1349', original_price_in_cents: '4499', formatted_final_price: '$13.49', discount_pct: 70 },
+  ...fields,
+});
+const steamReply = (...items) => ({ response: { store_items: items } });
+
+test('Steam: popüler oyunları alır; ek paket, ücretsiz, fiyatsız ve yetişkin oyunlarını eler', async () => {
+  const fetch = mockFetch(
+    steamReply(
+      steamItem(1091500, 'Cyberpunk 2077'),
+      steamItem(1, 'Ek paket', { type: 4 }),
+      steamItem(2, 'Ücretsiz', { is_free: true }),
+      steamItem(3, 'Satışta değil', { best_purchase_option: undefined }),
+      steamItem(4, 'Yetişkin', { content_descriptorids: [1, 3] }),
+      steamItem(990080, 'Hogwarts Legacy', { content_descriptorids: [2, 5] }),
+    ),
+  );
+  assert.deepEqual(await steam.popularGames(1000), [1091500, 990080]);
+  const input = JSON.parse(new URL(fetch.mock.calls[0].arguments[0]).searchParams.get('input_json'));
+  assert.equal(input.context.country_code, 'TR');
+  assert.equal(input.query.count, '1000');
+});
+
+test('Steam: liste boş gelirse hata sayılır, oyunlar silinmiş sanılmaz', async () => {
+  mockFetch(steamReply());
+  await assert.rejects(steam.popularGames(1000), /boş geldi/);
+});
+
+test('Steam: oyun bilgisi Türkçe, adı İngilizce kaydedilir', async () => {
+  mockFetch(
+    steamReply(steamItem(2215430, "Ghost of Tsushima DIRECTOR'S CUT")),
+    steamReply(
+      steamItem(2215430, 'Ghost of Tsushima YÖNETMENİN SÜRÜMÜ', {
+        tagids: [1695, 19, 1742, 4182, 21, 1687],
+        categories: { supported_player_categoryids: [2, 1, 9, 38], controller_categoryids: [28] },
+        platforms: { windows: true, steam_deck_compat_category: 3 },
+        supported_languages: [{ elanguage: 22, supported: true }, { elanguage: 21, supported: true, full_audio: false, subtitles: true }],
+        reviews: { summary_filtered: { review_count: 67870, percent_positive: 93 } },
+        basic_info: { short_description: 'Açıklama', publishers: [{ name: 'PlayStation Publishing LLC' }], developers: [{ name: 'Sucker Punch Productions' }] },
+        assets: { asset_url_format: 'steam/apps/2215430/${FILENAME}?t=1', header: 'ab/header.jpg', library_capsule: 'cd/library_capsule.jpg' },
+        release: { steam_release_date: 1715871600, original_release_date: 0 },
+        screenshots: { all_ages_screenshots: [{ filename: 'steam/apps/2215430/ss_1.jpg?t=1' }] },
+        trailers: { highlights: [{ microtrailer: [{ filename: 'a.webm', type: 'video/webm' }, { filename: 'a.mp4', type: 'video/mp4' }] }] },
+      }),
+    ),
+  );
+  const [[game]] = await Array.fromAsync(steam.fetchDetails([2215430]));
+  assert.equal(game.title, "Ghost of Tsushima DIRECTOR'S CUT");
+  assert.equal(game.description, 'Açıklama');
+  assert.deepEqual(game.genres, ['Açık Dünya', 'Aksiyon', 'Hikâye Odaklı', 'Macera', 'Gizlilik']);
+  assert.deepEqual(game.features, ['tek', 'cok', 'esli', 'kontrolcu', 'steam-deck']);
+  assert.deepEqual([game.turkish, game.reviewPct, game.releaseDate], [2, 93, '2024-05-16']);
+  assert.equal(game.coverUrl, 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2215430/ab/header.jpg?t=1');
+  assert.equal(game.heroUrl, null);
+  assert.equal(game.trailerUrl, 'https://video.fastly.steamstatic.com/store_trailers/a.mp4');
+  assert.match(game.screenshots[0], /ss_1\.600x338\.jpg\?t=1$/);
+});
+
+test('Steam: fiyatları toplu alır, satışta olmayanı atlar, indirimin bitişini kaydeder', async () => {
+  const sale = steamItem(1091500, 'Cyberpunk 2077');
+  sale.best_purchase_option.active_discounts = [{ discount_end_date: 1799085600 }];
+  mockFetch(steamReply(sale, steamItem(570, 'Dota 2', { best_purchase_option: undefined })));
+  const { offers, checked } = await steam.collect(round([{ id: 1, appid: 1091500 }, { id: 2, appid: 570 }]));
   assert.equal(offers.length, 1);
   assert.deepEqual(price(offers[0]), ['USD', 1349, 4499, 70]);
-  assert.equal(offers[0].url, 'https://store.steampowered.com/app/1091500/');
-  assert.match(fetch.mock.calls[0].arguments[0], /appids=1091500,570,999&cc=tr/);
+  assert.equal(offers[0].saleEndsAt, '2027-01-04T18:00:00.000Z');
+  assert.deepEqual(checked, [1, 2]);
 });
 
-test('Steam: boş cevap hata sayılır, "satışta değil" sanılmaz', async () => {
-  mockFetch(null);
-  await assert.rejects(collect(steam.offers([{ id: 1, steam: 1 }])), /boş cevap/);
-});
-
-test('Steam: Türkçeye çevrilmiş oyun adının İngilizcesi alınır', async () => {
-  const details = (name) => ({ 7: { success: true, data: { name, is_free: false } } });
-  const fetch = mockFetch(details('Ghost of Tsushima YÖNETMENİN SÜRÜMÜ'), details("Ghost of Tsushima DIRECTOR'S CUT"));
-  assert.equal((await steam.fetchDetails(7)).title, "Ghost of Tsushima DIRECTOR'S CUT");
-  assert.match(fetch.mock.calls[1].arguments[0], /l=english/);
-
-  const plain = mockFetch(details('Hades'));
-  assert.equal((await steam.fetchDetails(7)).title, 'Hades');
-  assert.equal(plain.mock.callCount(), 1);
-});
-
-test('Steam: tarih ve metin temizliği', () => {
-  assert.equal(steam.parseDate('9 Ara 2020'), '2020-12-09');
-  assert.equal(steam.parseDate('20 Eyl 2024'), '2024-09-20');
-  assert.equal(steam.parseDate('24 Şub 2022'), '2022-02-24');
-  assert.equal(steam.parseDate('9 Dec, 2020'), '2020-12-09');
-  assert.equal(steam.parseDate('Yakında'), null);
-  assert.equal(steam.parseDate(undefined), null);
+test('metinlerdeki HTML kodları çözülür', () => {
   assert.equal(decodeEntities('Kaç &amp; Kovala &quot;1&quot; &#39;a&#x27;'), 'Kaç & Kovala "1" \'a\'');
 });
 
@@ -77,21 +108,29 @@ const money = (amount, base) => ({
   finalMoney: { amount, currency: 'TRY' },
   baseMoney: { amount: base, currency: 'TRY' },
 });
-const WITCHER = {
-  products: [
-    { id: '1441199941', title: 'The Witcher 3 REDkit', storeLink: 'x', price: money('0.00', '0.00') },
-    { id: '1640424747', title: 'The Witcher 3: Wild Hunt — Remastered', storeLink: 'y', price: money('642.85', '1607.09') },
-    { id: '1179418179', title: 'The Witcher 3: Wild Hunt — Songs of the Past', storeLink: 'z', price: null },
-  ],
-};
 
-test('GOG: ilk sıradaki ücretsiz aracı değil, adı tutan oyunu alır', async () => {
-  mockFetch(WITCHER, WITCHER);
-  const offers = await collect(
-    gog.offers([{ id: 7, title: 'The Witcher 3: Wild Hunt — Remastered' }, { id: 8, title: 'ELDEN RING' }]),
+test('GOG: bütün sayfaları okur, adı tutan oyunu alır, aynı adlı eski oyunu almaz', async () => {
+  const fetch = mockFetch(
+    {
+      pages: 2,
+      products: [
+        { id: '1441199941', title: 'The Witcher 3 REDkit', storeLink: 'x', price: money('0.00', '0.00') },
+        { id: '1640424747', title: 'The Witcher 3: Wild Hunt — Remastered', storeLink: 'y', releaseDate: '2015.05.18', price: money('642.85', '1607.09') },
+        { id: '1179418179', title: 'The Witcher 3: Wild Hunt — Songs of the Past', storeLink: 'z', price: null },
+      ],
+    },
+    { pages: 2, products: [{ id: '5', title: 'Resident Evil 2', storeLink: 'r', releaseDate: '1999.02.26', price: money('229.45', '458.85') }] },
+  );
+  const { offers, checked } = await gog.collect(
+    round([
+      { id: 7, title: 'The Witcher 3: Wild Hunt — Remastered', year: 2015 },
+      { id: 8, title: 'Resident Evil 2', year: 2019 },
+    ]),
   );
   assert.deepEqual(offers.map((o) => [o.gameId, o.productId]), [[7, '1640424747']]);
   assert.deepEqual(price(offers[0]), ['TRY', 64285, 160709, 60]);
+  assert.deepEqual(checked, [7, 8]);
+  assert.match(fetch.mock.calls[1].arguments[0], /countryCode=TR&currencyCode=TRY.*&page=2$/);
 });
 
 const gmgProduct = (name, price, rrp, steamId, stock = 100) => `<product><product_id>${steamId}</product_id>
@@ -105,11 +144,11 @@ test('Green Man Gaming: Steam numarası ve ad birlikte tutmalı, stokta olmalı'
     ${gmgProduct('The Elder Scrolls V: Skyrim Anniversary Edition', 13.7, 49.99, 489830)}
     ${gmgProduct('Frostpunk 2', 8.32, 20.99, 1601580)}
     ${gmgProduct('Hades', 1, 2, 1145360, 0)}</products>`));
-  const offers = await collect(
-    gmg.offers([
-      { id: 1, steam: 489830, title: 'The Elder Scrolls V: Skyrim Special Edition' },
-      { id: 2, steam: 1601580, title: 'Frostpunk 2' },
-      { id: 3, steam: 1145360, title: 'Hades' },
+  const { offers } = await gmg.collect(
+    round([
+      { id: 1, appid: 489830, title: 'The Elder Scrolls V: Skyrim Special Edition' },
+      { id: 2, appid: 1601580, title: 'Frostpunk 2' },
+      { id: 3, appid: 1145360, title: 'Hades' },
     ]),
   );
   assert.equal(offers.length, 1);
@@ -136,6 +175,7 @@ test('Xbox: adıyla bulur, aboneye özel ve ücretsiz satırları değil herkese
         {
           ProductId: 'BX3M8L83BBRW',
           Properties: { Attributes: [{ Name: 'SinglePlayer' }, { Name: 'XPA' }] },
+          MarketProperties: [{ OriginalReleaseDate: '2020-12-10T00:00:00.0000000Z' }],
           DisplaySkuAvailabilities: [
             { Availabilities: [xboxPrice('TRY', 599.7, 1999), xboxPrice('TRY', 499.7, 1999, { RemediationRequired: true })] },
             { Availabilities: [xboxPrice('USD', 0, 0), xboxPrice('TRY', 0, 0, { Actions: ['Details', 'Redeem'] })] },
@@ -144,7 +184,7 @@ test('Xbox: adıyla bulur, aboneye özel ve ücretsiz satırları değil herkese
       ],
     },
   );
-  const [offer] = await collect(xbox.offers([{ id: 1, slug: 'cyberpunk-2077', title: 'Cyberpunk 2077' }]));
+  const { offers: [offer] } = await xbox.collect(round([{ id: 1, slug: 'cyberpunk-2077', title: 'Cyberpunk 2077', year: 2020 }]));
   assert.deepEqual(price(offer), ['TRY', 59970, 199900, 70]);
   assert.equal(offer.url, 'https://www.xbox.com/tr-TR/games/store/cyberpunk-2077/BX3M8L83BBRW');
   assert.equal(offer.onPc, true);
@@ -161,15 +201,26 @@ test('Xbox: Play Anywhere işareti yoksa oyun yalnızca konsolda sayılır', asy
       },
     ],
   });
-  const [offer] = await collect(xbox.offers([{ id: 1, slug: 'x', title: 'Stardew Valley' }], new Map([[1, 'C3D891Z6TNQM']])));
-  assert.equal(offer.onPc, false);
+  const { offers } = await xbox.collect(round([{ id: 1, slug: 'x', title: 'Stardew Valley' }], { known: [[1, 'C3D891Z6TNQM']] }));
+  assert.equal(offers[0].onPc, false);
 });
 
-test('Xbox: kimliği bilinen oyun yeniden aranmaz', async () => {
+test('Xbox: kimliği bilinen oyun yeniden aranmaz, satışta değilse bakılmış sayılır', async () => {
   const fetch = mockFetch({ Products: [] });
-  await collect(xbox.offers([{ id: 1, slug: 'x', title: 'Cyberpunk 2077' }], new Map([[1, 'BX3M8L83BBRW']])));
+  const result = await xbox.collect(round([{ id: 1, slug: 'x', title: 'Cyberpunk 2077' }], { known: [[1, 'BX3M8L83BBRW']] }));
+  assert.deepEqual(result, { offers: [], checked: [1] });
   assert.equal(fetch.mock.callCount(), 1);
   assert.match(fetch.mock.calls[0].arguments[0], /bigIds=BX3M8L83BBRW&market=TR/);
+});
+
+test('Xbox ve Epic: süre dolunca aranmayan oyunlar bakılmış sayılmaz', async () => {
+  process.env.EGDATA_API_KEY = 'deneme';
+  const fetch = mockFetch();
+  const late = round([{ id: 1, slug: 'x', title: 'Hades' }], { until: 0 });
+  assert.deepEqual(await xbox.collect(late), { offers: [], checked: [] });
+  assert.deepEqual(await epic.collect(late), { offers: [], checked: [] });
+  delete process.env.EGDATA_API_KEY;
+  assert.equal(fetch.mock.callCount(), 0);
 });
 
 test('Epic: anahtarı gönderir, adı tutan ana oyunun TL fiyatını alır', async () => {
@@ -181,7 +232,7 @@ test('Epic: anahtarı gönderir, adı tutan ana oyunun TL fiyatını alır', asy
       { id: 'a', title: 'Hades', productSlug: 'hades/home', price: { currencyCode: 'TRY', precision: 2, originalPrice: 40000, discountPrice: 10000 } },
     ],
   });
-  const [offer] = await collect(epic.offers([{ id: 1, title: 'Hades' }]));
+  const { offers: [offer] } = await epic.collect(round([{ id: 1, title: 'Hades' }]));
   delete process.env.EGDATA_API_KEY;
   assert.deepEqual(price(offer), ['TRY', 10000, 40000, 75]);
   assert.equal(offer.url, 'https://store.epicgames.com/tr/p/hades');
@@ -211,18 +262,20 @@ const hogwartsLegacy = (saleEnds) => {
 test('Epic: süresi dolmuş ön siparişin değil, satıştaki oyunun fiyatını alır', async () => {
   process.env.EGDATA_API_KEY = 'deneme';
   mockFetch(hogwartsLegacy('2999-01-07T16:00:00.000Z'));
-  const [offer] = await collect(epic.offers([{ id: 1, title: 'Hogwarts Legacy' }]));
+  const { offers: [offer] } = await epic.collect(round([{ id: 1, title: 'Hogwarts Legacy' }]));
   delete process.env.EGDATA_API_KEY;
   assert.equal(offer.productId, 'a319');
   assert.deepEqual(price(offer), ['TRY', 20990, 209900, 90]);
+  assert.equal(offer.saleEndsAt, '2999-01-07T16:00:00.000Z');
 });
 
 test('Epic: indirimin süresi dolduysa liste fiyatını alır', async () => {
   process.env.EGDATA_API_KEY = 'deneme';
   mockFetch(hogwartsLegacy('2024-01-07T16:00:00.000Z'));
-  const [offer] = await collect(epic.offers([{ id: 1, title: 'Hogwarts Legacy' }]));
+  const { offers: [offer] } = await epic.collect(round([{ id: 1, title: 'Hogwarts Legacy' }]));
   delete process.env.EGDATA_API_KEY;
   assert.deepEqual(price(offer), ['TRY', 209900, 209900, 0]);
+  assert.equal(offer.saleEndsAt, null);
 });
 
 test('Epic: sayfa adresi bilinmeyen oyunun linki aramaya gider', () => {
@@ -279,6 +332,7 @@ test('Ad karşılaştırması işaretlere ve aksanlara takılmaz, devam oyunlar�
   assert.ok(sameTitle('God of War Ragnarök™', 'God of War: Ragnarok'));
   assert.ok(sameTitle('Mount & Blade: Warband', 'Mount and Blade - Warband'));
   assert.ok(!sameTitle('Hades', 'Hades II'));
+  assert.ok(!sameTitle('黑神话', '仙剑奇侠传')); // Latin harfi olmayan adlar da karışmaz
 });
 
 test('TCMB: dolar satış kurunu okur', () => {

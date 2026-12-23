@@ -1,26 +1,69 @@
-// Toplayıcının veritabanına yazdığı bütün sorgular burada.
+// Toplayıcının veritabanına yazdığı bütün sorgular burada. Veritabanı uzakta olduğu için
+// satırlar tek tek değil, JSON listesi olarak topluca gönderilir.
 
-export async function findGames(db, slugs) {
+// appid → oyun. fresh: bilgileri son bir haftada alınmış
+export async function loadGames(db) {
   const { rows } = await db.query(
-    `SELECT id, slug, title, details_at > now() - interval '30 days' AS fresh
-     FROM games WHERE slug = ANY ($1::text[])`,
-    [slugs],
+    `SELECT id, appid, slug, title, extract(year FROM release_date)::int AS year,
+            coalesce(details_at > now() - interval '7 days', false) AS fresh
+     FROM games WHERE appid IS NOT NULL
+     ORDER BY popularity NULLS LAST, id`,
   );
-  return new Map(rows.map((row) => [row.slug, row]));
+  return new Map(rows.map((row) => [row.appid, row]));
 }
 
-export async function saveGame(db, slug, d) {
-  const { rows } = await db.query(
-    `INSERT INTO games (slug, title, cover_url, screenshots, description, genres, release_date, details_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, now())
-     ON CONFLICT (slug) DO UPDATE SET
-       title = EXCLUDED.title, cover_url = EXCLUDED.cover_url, screenshots = EXCLUDED.screenshots,
-       description = EXCLUDED.description, genres = EXCLUDED.genres,
-       release_date = EXCLUDED.release_date, details_at = EXCLUDED.details_at
-     RETURNING id, slug, title`,
-    [slug, d.title, d.coverUrl, d.screenshots, d.description, d.genres, d.releaseDate],
+// Sabit adresli oyunların Steam numarasını yazar (collector/games.json).
+export async function pinGames(db, pins) {
+  await db.query(
+    `UPDATE games SET appid = pin.steam
+     FROM jsonb_to_recordset($1::jsonb) AS pin (slug text, steam int)
+     WHERE games.slug = pin.slug AND games.appid IS DISTINCT FROM pin.steam
+       AND NOT EXISTS (SELECT 1 FROM games other WHERE other.appid = pin.steam)`,
+    [JSON.stringify(pins)],
   );
-  return rows[0];
+}
+
+export async function saveGames(db, games) {
+  await db.query(
+    `INSERT INTO games (appid, slug, title, description, developer, publisher, release_date, genres, features, turkish,
+                        review_pct, review_count, cover_url, poster_url, hero_url, trailer_url, screenshots, details_at)
+     SELECT appid, slug, title, description, developer, publisher, "releaseDate", genres, features, turkish,
+            "reviewPct", "reviewCount", "coverUrl", "posterUrl", "heroUrl", "trailerUrl", screenshots, now()
+     FROM jsonb_to_recordset($1::jsonb) AS game (
+       appid int, slug text, title text, description text, developer text, publisher text, "releaseDate" date,
+       genres text[], features text[], turkish int, "reviewPct" int, "reviewCount" int,
+       "coverUrl" text, "posterUrl" text, "heroUrl" text, "trailerUrl" text, screenshots text[]
+     )
+     ON CONFLICT (appid) DO UPDATE SET
+       title = EXCLUDED.title, description = EXCLUDED.description, developer = EXCLUDED.developer,
+       publisher = EXCLUDED.publisher, release_date = EXCLUDED.release_date, genres = EXCLUDED.genres,
+       features = EXCLUDED.features, turkish = EXCLUDED.turkish, review_pct = EXCLUDED.review_pct,
+       review_count = EXCLUDED.review_count, cover_url = EXCLUDED.cover_url, poster_url = EXCLUDED.poster_url,
+       hero_url = EXCLUDED.hero_url, trailer_url = EXCLUDED.trailer_url, screenshots = EXCLUDED.screenshots,
+       details_at = EXCLUDED.details_at`,
+    [JSON.stringify(games)],
+  );
+}
+
+// appids: en popülerden başlayan sıralı liste. Listede olmayanların sırası silinir.
+export async function savePopularity(db, appids) {
+  await db.query(
+    `UPDATE games SET popularity = place.rank
+     FROM games g LEFT JOIN unnest($1::int[]) WITH ORDINALITY AS place (appid, rank) ON place.appid = g.appid
+     WHERE games.id = g.id AND games.popularity IS DISTINCT FROM place.rank`,
+    [appids],
+  );
+}
+
+// Steam istek listelerinden gelen, sitede olmayan oyunlar. Alınan istek silinir.
+export async function takeRequests(db, limit) {
+  const { rows } = await db.query(
+    `DELETE FROM game_requests
+     WHERE appid IN (SELECT appid FROM game_requests ORDER BY created_at LIMIT $1)
+     RETURNING appid`,
+    [limit],
+  );
+  return rows.map((row) => row.appid);
 }
 
 export async function saveRate(db, { currency, date, rate }) {
@@ -37,42 +80,68 @@ export async function knownProducts(db, store) {
   return new Map(rows.map((row) => [row.game_id, row.store_product_id]));
 }
 
-// Teklifi kaydeder. Fiyat bir öncekiyle aynıysa geçmişe satır eklemez.
-// Yeni bir fiyat eklendiyse true döner.
-export async function saveOffer(db, store, offer) {
-  const listMinor = Math.max(offer.listMinor, offer.amountMinor);
-  const listing = await db.query(
-    `INSERT INTO listings (game_id, store, store_product_id, url, on_pc)
-     VALUES ($1, $2, $3, $4, $5)
-     ON CONFLICT (game_id, store) DO UPDATE
-       SET store_product_id = EXCLUDED.store_product_id, url = EXCLUDED.url, on_pc = EXCLUDED.on_pc,
-           available = true, last_checked_at = now()
-     RETURNING id`,
-    [offer.gameId, store, offer.productId, offer.url, offer.onPc ?? true],
-  );
+// Bu mağazada bulunamadığı son iki haftada görülmüş oyunlar yeniden aranmaz.
+export async function recentlyMissed(db, store) {
   const { rows } = await db.query(
-    `INSERT INTO prices (listing_id, currency, amount_minor, list_minor, discount_pct)
-     SELECT $1::int, $2::text, $3::int, $4::int, $5::int
-     WHERE NOT EXISTS (
-       SELECT 1 FROM (
-         SELECT currency, amount_minor, list_minor FROM prices
-         WHERE listing_id = $1::int
-         ORDER BY recorded_at DESC, id DESC
-         LIMIT 1
-       ) last
-       WHERE last.currency = $2::text AND last.amount_minor = $3::int AND last.list_minor = $4::int
-     )
-     RETURNING id`,
-    [listing.rows[0].id, offer.currency, offer.amountMinor, listMinor, offer.discountPct],
+    "SELECT game_id FROM lookups WHERE store = $1 AND searched_at > now() - interval '14 days'",
+    [store],
   );
-  return rows.length > 0;
+  return new Set(rows.map((row) => row.game_id));
 }
 
-// Bu turda karşımıza çıkmayan kayıtlar artık satışta değildir.
-export async function markMissing(db, store, seenGameIds) {
+// Teklifleri kaydeder, fiyatı değişenleri geçmişe ekler ve kaç fiyatın değiştiğini döner.
+// "before" kaydın bu sorgudan önceki hâlini görür, değişiklik ona göre anlaşılır.
+export async function saveOffers(db, store, offers) {
+  if (!offers.length) return 0;
+  const { rows } = await db.query(
+    `WITH offer AS (
+       SELECT * FROM jsonb_to_recordset($2::jsonb) AS o (
+         "gameId" int, "productId" text, url text, currency text, "amountMinor" int, "listMinor" int,
+         "discountPct" int, "onPc" boolean, "saleEndsAt" timestamptz
+       )
+     ), before AS (
+       SELECT game_id, currency, amount_minor, list_minor FROM listings WHERE store = $1
+     ), saved AS (
+       INSERT INTO listings AS l (game_id, store, store_product_id, url, on_pc, currency, amount_minor, list_minor,
+                                  discount_pct, sale_ends_at, lowest_minor, price_count, priced_at)
+       SELECT "gameId", $1, "productId", url, coalesce("onPc", true), currency, "amountMinor",
+              greatest("listMinor", "amountMinor"), "discountPct", "saleEndsAt", "amountMinor", 1, now()
+       FROM offer
+       ON CONFLICT (game_id, store) DO UPDATE SET
+         store_product_id = EXCLUDED.store_product_id, url = EXCLUDED.url, on_pc = EXCLUDED.on_pc,
+         available = true, last_checked_at = now(), sale_ends_at = EXCLUDED.sale_ends_at,
+         currency = EXCLUDED.currency, amount_minor = EXCLUDED.amount_minor, list_minor = EXCLUDED.list_minor,
+         discount_pct = EXCLUDED.discount_pct,
+         lowest_minor = CASE WHEN l.currency = EXCLUDED.currency
+                             THEN least(l.lowest_minor, EXCLUDED.amount_minor) ELSE EXCLUDED.amount_minor END,
+         price_count = CASE WHEN l.currency IS DISTINCT FROM EXCLUDED.currency THEN 1
+                            WHEN (l.amount_minor, l.list_minor) = (EXCLUDED.amount_minor, EXCLUDED.list_minor)
+                            THEN l.price_count ELSE l.price_count + 1 END,
+         priced_at = CASE WHEN (l.currency, l.amount_minor, l.list_minor) IS NOT DISTINCT FROM
+                               (EXCLUDED.currency, EXCLUDED.amount_minor, EXCLUDED.list_minor)
+                          THEN l.priced_at ELSE now() END
+       RETURNING id, game_id, currency, amount_minor, list_minor, discount_pct
+     )
+     INSERT INTO prices (listing_id, currency, amount_minor, list_minor, discount_pct)
+     SELECT s.id, s.currency, s.amount_minor, s.list_minor, s.discount_pct
+     FROM saved s LEFT JOIN before b ON b.game_id = s.game_id
+     WHERE (b.currency, b.amount_minor, b.list_minor) IS DISTINCT FROM (s.currency, s.amount_minor, s.list_minor)
+     RETURNING id`,
+    [store, JSON.stringify(offers)],
+  );
+  return rows.length;
+}
+
+// Bakıldığı hâlde bulunamayan oyunlar bu mağazada artık satışta değildir.
+export async function markMissing(db, store, gameIds) {
+  await db.query('UPDATE listings SET available = false WHERE store = $1 AND game_id = ANY ($2::int[])', [store, gameIds]);
+}
+
+export async function saveLookups(db, store, gameIds) {
   await db.query(
-    'UPDATE listings SET available = false WHERE store = $1 AND NOT (game_id = ANY ($2::int[]))',
-    [store, seenGameIds],
+    `INSERT INTO lookups (game_id, store) SELECT unnest($2::int[]), $1
+     ON CONFLICT (game_id, store) DO UPDATE SET searched_at = now()`,
+    [store, gameIds],
   );
 }
 

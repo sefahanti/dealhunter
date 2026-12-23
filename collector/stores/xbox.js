@@ -1,34 +1,41 @@
 // Xbox fiyatları TL cinsindendir. Bazı oyunlar yalnızca konsolda çalışır; "Play Anywhere"
 // oyunları ise tek alışverişle hem konsolda hem Windows PC'de oynanır.
 import { get, sleep } from '../http.js';
-import { discount, sameTitle, searchText } from '../match.js';
+import { discount, sameEra, sameTitle, searchText } from '../match.js';
 
 const API = 'https://displaycatalog.mp.microsoft.com/v7.0';
 const REGION = 'market=TR&languages=tr-TR&MS-CV=DGU1mcuYo0WMMp.1';
 const BATCH = 20;
-const PAUSE_MS = 700;
+const PAUSE_MS = 500;
 
 export const id = 'xbox';
+export const searches = true; // oyunlar tek tek aranır
 
-// known: daha önce bulunan ürün kimlikleri (oyun → kimlik); onlar yeniden aranmaz.
-export async function* offers(games, known = new Map()) {
-  const found = [];
-  for (const game of games) {
-    const productId = known.get(game.id) ?? (await findProduct(game.title));
+// known: daha önce bulunan ürün kimlikleri (oyun → kimlik), due: adıyla aranacak oyunlar.
+// Arama tek tek yapıldığı için süre dolunca kalanlar bir sonraki tura bırakılır.
+export async function collect({ games, known, due, until }) {
+  const found = games.filter((game) => known.has(game.id)).map((game) => ({ game, productId: known.get(game.id) }));
+  const checked = found.map(({ game }) => game.id);
+  for (const game of due) {
+    if (Date.now() > until) break;
+    const productId = await findProduct(game.title);
+    checked.push(game.id);
     if (productId) found.push({ game, productId });
   }
+
+  const offers = [];
   for (let i = 0; i < found.length; i += BATCH) {
-    if (i > 0) await sleep(PAUSE_MS);
     const batch = found.slice(i, i + BATCH);
     const ids = batch.map((item) => item.productId).join(',');
     const { Products = [] } = await (await get(`${API}/products?bigIds=${ids}&${REGION}`)).json();
+    await sleep(PAUSE_MS);
     for (const { game, productId } of batch) {
       const product = Products.find((p) => p.ProductId === productId);
       const price = publicPrice(product);
-      if (!price) continue; // şu an satışta değil
+      if (!price || !sameEra(game.year, releaseYear(product))) continue; // şu an satışta değil ya da başka oyun
       const amountMinor = Math.round(price.ListPrice * 100);
       const listMinor = Math.round(price.MSRP * 100);
-      yield {
+      offers.push({
         gameId: game.id,
         productId,
         url: `https://www.xbox.com/tr-TR/games/store/${game.slug}/${productId}`,
@@ -37,12 +44,19 @@ export async function* offers(games, known = new Map()) {
         listMinor,
         discountPct: discount(amountMinor, listMinor),
         onPc: isPlayAnywhere(product),
-      };
+      });
     }
   }
+  return { offers, checked };
 }
 
 const isPlayAnywhere = (product) => (product.Properties?.Attributes ?? []).some((a) => a.Name === 'XPA');
+
+// Tarihi girilmemiş ürünlerde 1753 yazıyor.
+function releaseYear(product) {
+  const year = Number(product.MarketProperties?.[0]?.OriginalReleaseDate?.slice(0, 4));
+  return year > 1970 ? year : null;
+}
 
 async function findProduct(title) {
   const query = encodeURIComponent(searchText(title));

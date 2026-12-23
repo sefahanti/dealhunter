@@ -1,13 +1,13 @@
-// npm run report — kayıtlı fiyatları mağaza mağaza karşılaştırır.
+// npm run report — kayıtlı fiyatları mağaza mağaza karşılaştırır, popüler oyunlar başta.
 import { pathToFileURL } from 'node:url';
 import { withDb } from '../lib/db.js';
 import { formatMoney } from '../lib/format.js';
 import { currentPrices } from '../lib/queries.js';
 import { STORES } from '../lib/stores.js';
 
-export async function printReport(db) {
+export async function printReport(db, limit) {
   const games = new Map();
-  for (const row of await currentPrices(db)) {
+  for (const row of await currentPrices(db, limit)) {
     if (!games.has(row.game_id)) games.set(row.game_id, []);
     games.get(row.game_id).push(row);
   }
@@ -40,4 +40,4 @@ function cheapest(rows) {
   return diff ? `${STORES[pc[0].store].label} (${formatMoney(diff)} fark)` : 'aynı';
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) await withDb(printReport);
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await withDb((db) => printReport(db));
