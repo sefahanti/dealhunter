@@ -11,7 +11,11 @@ import { storeLink } from '../lib/affiliate.js';
 import { answer, sendDueAlerts, startCode } from '../lib/alerts.js';
 import { databaseUrl } from '../lib/db.js';
 import { formatMoney, searchWords } from '../lib/format.js';
-import { biggestGap, currentGiveaways, gameOffers, gamesAtLowest, listGames, priceHistory } from '../lib/queries.js';
+import {
+  budgetGames, currentGiveaways, gameOffers, gamesWithOffers, genreSummary, getGame, heroGames, listGames, priceHistory,
+  similarGames, siteStats, suggestGames,
+} from '../lib/queries.js';
+import { requestGames } from '../lib/requests.js';
 import { storeAt } from '../lib/stores.js';
 
 let db;
@@ -103,14 +107,13 @@ test('dolar fiyatı TL ile kıyaslanır, konsol fiyatı PC kıyasına girmez', a
   const offers = await gameOffers(db, cyberpunk.id);
   assert.deepEqual(offers.map((o) => [o.store, o.try_minor]), [['xbox', 59970], ['gog', 61989], ['steam', 69393]]);
 
-  const gap = await biggestGap(db);
-  assert.equal(gap.slug, 'cyberpunk-2077');
-  assert.deepEqual(gap.offers.map((o) => o.store), ['gog', 'steam']);
+  const [card] = await listGames(db, { words: ['cyberpunk'] });
+  assert.deepEqual([card.store, card.try_minor, card.steam_minor, card.store_count], ['gog', 61989, 69393, 2]);
 });
 
 test("PC'de de oynanan Xbox oyunu (Play Anywhere) PC kıyasına girer", async () => {
   await saveXbox(true);
-  assert.deepEqual((await biggestGap(db)).offers.map((o) => o.store), ['xbox', 'gog', 'steam']);
+  assert.equal((await listGames(db, { words: ['cyberpunk'] }))[0].store_count, 3);
   assert.equal((await listGames(db, { words: ['cyberpunk'] }))[0].store, 'xbox');
   assert.equal(storeAt((await gameOffers(db, cyberpunk.id))[0]), "Xbox'ta (PC'de de oynanır)");
   await saveXbox(false);
@@ -142,15 +145,46 @@ test('eski veritabanı güncellenir: PC bilgisi, Steam numarası, güncel fiyat'
 
 test('liste: arama, tür, bütçe, mağaza ve sıralama', async () => {
   const slugs = async (options) => (await listGames(db, options)).map((g) => g.slug);
-  assert.deepEqual(await slugs({}), ['hades', 'cyberpunk-2077']);
+  assert.deepEqual(await slugs({ sort: 'indirim' }), ['hades', 'cyberpunk-2077']);
+  assert.deepEqual(await slugs({ sort: 'populer' }), ['cyberpunk-2077', 'hades']);
   assert.deepEqual(await slugs({ sort: 'ad' }), ['cyberpunk-2077', 'hades']);
   assert.deepEqual(await slugs({ words: searchWords('CYBER 2077') }), ['cyberpunk-2077']);
   assert.deepEqual(await slugs({ words: searchWords('100% indirim') }), []);
-  assert.deepEqual(await slugs({ genre: 'Aksiyon' }), ['hades']);
+  assert.deepEqual(await slugs({ genres: ['Aksiyon'] }), ['hades']);
+  assert.deepEqual(await slugs({ genres: ['RYO', 'FPS'] }), ['cyberpunk-2077']);
+  assert.deepEqual(await slugs({ genres: ['RYO', 'Aksiyon'] }), []);
   assert.deepEqual(await slugs({ maxTry: 20000 }), ['hades']);
-  assert.deepEqual(await slugs({ store: 'xbox' }), ['cyberpunk-2077']);
+  assert.deepEqual(await slugs({ minTry: 20000 }), ['cyberpunk-2077']);
+  assert.deepEqual(await slugs({ stores: ['xbox'] }), ['cyberpunk-2077']);
+  assert.deepEqual((await slugs({ stores: ['xbox', 'steam'], sort: 'ad' })), ['cyberpunk-2077', 'hades']);
+  assert.deepEqual(await slugs({ features: ['tek'] }), ['cyberpunk-2077']);
+  assert.deepEqual(await slugs({ turkish: true }), ['cyberpunk-2077']);
+  assert.deepEqual(await slugs({ cheaper: true }), ['cyberpunk-2077']); // GOG'da Steam'den ucuz
+  assert.deepEqual(await slugs({ discount: 71 }), ['hades']);
   assert.equal((await listGames(db, { limit: 1 }))[0].total, 2);
-  assert.equal((await listGames(db))[1].store, 'gog');
+});
+
+test('oyun kartları: öneri, vitrin, benzerler, bütçe, türler, takip listesi', async () => {
+  assert.deepEqual((await suggestGames(db, ['cyb'])).map((g) => g.slug), ['cyberpunk-2077']);
+  assert.deepEqual(await suggestGames(db, []), []);
+
+  assert.deepEqual(await heroGames(db), []); // geniş görseli olmayan oyun vitrine çıkmaz
+  await db.query("UPDATE games SET hero_url = 'h', popularity = 5 WHERE slug = 'cyberpunk-2077'");
+  const [hero] = await heroGames(db);
+  assert.deepEqual([hero.slug, hero.offers.map((o) => o.store)], ['cyberpunk-2077', ['gog', 'steam']]);
+
+  await db.query("UPDATE games SET genres = '{Aksiyon,FPS}' WHERE slug = 'hades'");
+  assert.deepEqual((await similarGames(db, await getGame(db, 'cyberpunk-2077'))).map((g) => g.slug), ['hades']);
+  assert.deepEqual((await budgetGames(db)).map((g) => g.slug).sort(), ['cyberpunk-2077', 'hades']);
+  assert.deepEqual((await genreSummary(db)).map((g) => [g.name, g.count]), [['FPS', 2], ['Aksiyon', 1], ['RYO', 1]]);
+  assert.equal((await siteStats(db)).games, 2);
+
+  const list = await gamesWithOffers(db, { slugs: ['hades', 'yok', 'cyberpunk-2077'] });
+  assert.deepEqual(list.map((g) => [g.slug, g.offers.length]), [['hades', 1], ['cyberpunk-2077', 3]]);
+  assert.deepEqual((await gamesWithOffers(db, { appids: [1091500, 5] })).map((g) => g.slug), ['cyberpunk-2077']);
+
+  await requestGames(db, [77, 78, 77]);
+  assert.deepEqual((await takeRequests(db, 10)).sort(), [77, 78]);
 });
 
 test('fiyat geçmişi gün gün doldurulur, dolar o günün kuruyla çevrilir', async () => {
@@ -165,7 +199,7 @@ test('fiyat geçmişi gün gün doldurulur, dolar o günün kuruyla çevrilir', 
 
 test('en düşük fiyat listesi, fiyatı hiç değişmemiş oyunu göstermez', async () => {
   await db.query("DELETE FROM listings WHERE store = 'gog'");
-  assert.deepEqual((await gamesAtLowest(db)).map((g) => g.slug), ['cyberpunk-2077']);
+  assert.deepEqual((await listGames(db, { lowest: true })).map((g) => g.slug), ['cyberpunk-2077']);
 });
 
 test('satıştan kalkan ya da üç gündür kontrol edilemeyen fiyat gösterilmez', async () => {

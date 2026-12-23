@@ -1,12 +1,19 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import Cover from '../../../components/Cover.js';
+import Gallery from '../../../components/Gallery.js';
+import GameCard from '../../../components/GameCard.js';
+import OfferTable from '../../../components/OfferTable.js';
 import PriceChart from '../../../components/PriceChart.js';
-import Rails from '../../../components/Rails.js';
-import Screenshots from '../../../components/Screenshots.js';
+import PriceTag from '../../../components/PriceTag.js';
+import Row from '../../../components/Row.js';
+import SaveButtons from '../../../components/SaveButtons.js';
+import ShareButton from '../../../components/ShareButton.js';
 import { getPool } from '../../../lib/db.js';
-import { formatDate, formatMoney } from '../../../lib/format.js';
-import { gameOffers, getGame, priceChanges, priceHistory } from '../../../lib/queries.js';
+import { FEATURES, TURKISH } from '../../../lib/features.js';
+import { formatCount, formatDate, formatMoney, formatPrice } from '../../../lib/format.js';
+import { GENRES } from '../../../lib/genres.js';
+import { gameOffers, getGame, priceChanges, priceHistory, similarGames } from '../../../lib/queries.js';
 import { STORES, storeAt } from '../../../lib/stores.js';
 import { telegramEnabled } from '../../../lib/telegram.js';
 
@@ -45,38 +52,44 @@ export default async function GamePage({ params }) {
   const data = await loadGame(slug);
   if (!data) notFound();
   const { game, pc, consoles } = data;
-  const [history, changes] = await Promise.all([priceHistory(getPool(), game.id), priceChanges(getPool(), game.id)]);
+  const db = getPool();
+  const [history, changes, similar] = await Promise.all([
+    priceHistory(db, game.id),
+    priceChanges(db, game.id),
+    similarGames(db, game, 12),
+  ]);
+  const best = pc[0] ?? consoles[0];
 
   return (
-    <article>
+    <article className="game">
+      {game.hero_url && <img className="backdrop" src={game.hero_url} alt="" />}
+
       <header className="game-head">
-        <Cover title={game.title} src={game.cover_url} eager />
         <div>
-          <h1 className="poster">{game.title}</h1>
-          <dl className="facts">
-            {game.genres.length > 0 && (
-              <div>
-                <dt>Tür</dt>
-                <dd>{game.genres.join(', ')}</dd>
-              </div>
-            )}
-            {game.release_date && (
-              <div>
-                <dt>Çıkış</dt>
-                <dd>{formatDate(game.release_date)}</dd>
-              </div>
-            )}
-          </dl>
-          {game.description && <p className="lede">{game.description}</p>}
+          <h1>{game.title}</h1>
+          <Genres names={game.genres} />
+        </div>
+        <div className="game-actions">
+          <SaveButtons slug={game.slug} title={game.title} price={best?.try_minor ?? null} labels />
+          <ShareButton title={game.title} />
         </div>
       </header>
+
+      <div className="game-top">
+        <Gallery title={game.title} trailer={game.trailer_url} images={game.screenshots} cover={game.cover_url} />
+        <aside className="panel game-facts">
+          {best && <BuyBox offers={pc.length ? pc : consoles} />}
+          {game.description && <p>{game.description}</p>}
+          <Facts game={game} />
+        </aside>
+      </div>
 
       <section>
         <div className="section-head">
           <h2>PC fiyatları</h2>
           <p>{summary(pc)}</p>
         </div>
-        <Rails offers={pc} />
+        {pc.length > 0 && <OfferTable offers={pc} />}
       </section>
 
       {consoles.length > 0 && (
@@ -85,7 +98,7 @@ export default async function GamePage({ params }) {
             <h2>Konsol fiyatları</h2>
             <p>Bu oyunun konsol sürümü ayrı bir üründür, PC'de oynanmaz.</p>
           </div>
-          <Rails offers={consoles} />
+          <OfferTable offers={consoles} />
         </section>
       )}
 
@@ -93,10 +106,76 @@ export default async function GamePage({ params }) {
 
       <History game={game} history={history} changes={changes} best={pc[0]} />
 
-      <Screenshots title={game.title} images={game.screenshots} />
+      {similar.length > 0 && (
+        <Row title="Benzer oyunlar">
+          {similar.map((item) => (
+            <GameCard key={item.slug} game={item} />
+          ))}
+        </Row>
+      )}
 
       {pc.length > 0 && <JsonLd game={game} offers={pc} />}
     </article>
+  );
+}
+
+// En ucuz fiyat, sayfa açılır açılmaz görünsün
+function BuyBox({ offers }) {
+  const [best] = offers;
+  const steam = offers.find((offer) => offer.store === 'steam');
+  const saving = steam ? steam.try_minor - best.try_minor : 0;
+  return (
+    <div className="buy">
+      <div>
+        <span className="store" data-store={best.store}>
+          {STORES[best.store].label}
+        </span>
+        <PriceTag price={best.try_minor} list={best.list_try_minor} discount={best.discount_pct} size="large" />
+      </div>
+      {saving >= 100 && <p className="good">Steam'den {formatPrice(Math.round(saving / 100) * 100)} ucuz</p>}
+      <a className="button" href={`/git/${best.listing_id}`} target="_blank" rel="nofollow noopener">
+        {STORES[best.store].go}
+      </a>
+    </div>
+  );
+}
+
+function Genres({ names }) {
+  const slugs = new Map(GENRES.map((genre) => [genre.name, genre.slug]));
+  const known = names.filter((name) => slugs.has(name)).slice(0, 6);
+  if (!known.length) return null;
+  return (
+    <ul className="chips" aria-label="Türler">
+      {known.map((name) => (
+        <li key={name}>
+          <Link className="chip" href={`/tur/${slugs.get(name)}`}>
+            {name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Facts({ game }) {
+  const features = game.features.map((id) => FEATURES[id]).filter(Boolean);
+  const facts = [
+    game.review_pct && ['Beğenilme', `%${game.review_pct} (${formatCount(game.review_count)} Steam yorumu)`],
+    ['Dil', TURKISH[game.turkish]],
+    features.length > 0 && ['Oynanış', features.join(', ')],
+    game.release_date && ['Çıkış', formatDate(game.release_date)],
+    game.developer && ['Geliştirici', game.developer],
+    game.publisher && game.publisher !== game.developer && ['Yayıncı', game.publisher],
+  ].filter(Boolean);
+  return (
+    <dl className="facts">
+      {facts.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -105,15 +184,15 @@ function summary(offers) {
   const [best, next] = offers;
   if (!next) return `Takip ettiğimiz PC mağazalarından yalnızca ${storeAt(best)} bulduk.`;
   const diff = next.try_minor - best.try_minor;
-  if (!diff) return 'İki mağazada fiyat aynı.';
-  return `En ucuzu ${STORES[best.store].label}. ${STORES[next.store].than} ${formatMoney(diff)} daha az.`;
+  if (diff < 100) return 'En ucuz iki mağazada fiyat neredeyse aynı.';
+  return `En ucuzu ${STORES[best.store].label}. ${STORES[next.store].than} ${formatPrice(Math.round(diff / 100) * 100)} daha az.`;
 }
 
 function Alarm({ game, best }) {
   // Hazır gelen hedef: bugünkü fiyatın yüzde 10 altı
   const suggested = Math.max(1, Math.floor((best.try_minor * 0.9) / 100));
   return (
-    <section className="alarm">
+    <section className="panel alarm">
       <h2>Fiyat inince haber al</h2>
       <form action="/alarm" target="_blank">
         <input type="hidden" name="oyun" value={game.slug} />
@@ -121,7 +200,7 @@ function Alarm({ game, best }) {
           Hedef fiyat (TL)
           <input type="number" name="hedef" min="1" max="99999" required inputMode="numeric" defaultValue={suggested} />
         </label>
-        <button type="submit">Telegram'da alarm kur</button>
+        <button type="submit" className="button">Telegram'da alarm kur</button>
       </form>
       <p>Telegram açılır, Başlat'a basman yeter. Alarmı istediğin zaman oradan silebilirsin.</p>
     </section>

@@ -12,13 +12,17 @@ export default function About() {
   const contact = process.env.CONTACT_EMAIL;
   return (
     <div className="prose">
-      <h1 className="poster">Hakkında</h1>
-      <p className="lede">dealhunter, aynı oyunun mağazalardaki Türkiye fiyatlarını yan yana gösterir.</p>
+      <h1>Hakkında</h1>
+      <p className="lead">dealhunter, aynı oyunun mağazalardaki Türkiye fiyatlarını yan yana gösterir.</p>
 
       <h2>Fiyatlar nereden geliyor?</h2>
       <p>
-        Steam, GOG, Epic Games, Green Man Gaming ve Xbox fiyatları günde dört kez otomatik olarak alınır. Bir oyun farklı
-        mağazalarda ancak adı birebir aynıysa eşleştirilir. Fiyatlar gün içinde değişebilir; satın almadan önce mağazadaki fiyatı kontrol et.
+        Steam, GOG, Epic Games, Green Man Gaming ve Xbox fiyatları gün içinde birkaç kez otomatik olarak alınır. Bir oyun farklı
+        mağazalarda ancak adı birebir aynıysa eşleştirilir. Fiyatlar değişebilir; satın almadan önce mağazadaki fiyatı kontrol et.
+      </p>
+      <p>
+        Oyun listesi Steam'in Türkiye popülerlik sıralamasından kendiliğinden güncellenir. Oyun bilgileri, görseller ve
+        beğenilme oranları Steam'den gelir.
       </p>
       <p>
         Xbox'taki bazı oyunlar tek alışverişle hem konsolda hem Windows PC'de oynanır (Xbox Play Anywhere). Bunlar PC
@@ -47,9 +51,16 @@ export default function About() {
       )}
 
       <h2 id="gizlilik">Gizlilik</h2>
-      <p>Üyelik yok, çerez kullanılmıyor. Saklanan bilgiler şunlar:</p>
+      <p>
+        Çerez kullanılmıyor. Takip listen ve karşılaştırmaların yalnızca kendi tarayıcında durur, bize gönderilmez. Üyelik
+        henüz açılmadı; giriş ekranına yazılanlar hiçbir yere gönderilmez. Sunucuda saklanan bilgiler şunlar:
+      </p>
       <ul>
         <li>Mağaza linklerinin günde kaç kez açıldığı. Kimin açtığı kaydedilmez.</li>
+        <li>
+          Steam istek listeni getirirsen profil adresin yalnızca o an Steam'e sorulur, kaydedilmez. Listende olup sitede
+          bulunmayan oyunların numarası, kimin listesinden geldiği yazılmadan, eklenecek oyunlara not edilir.
+        </li>
         <li>
           Telegram'da alarm kurarsan sohbet numaran, seçtiğin oyun ve hedef fiyat. Yalnızca sana haber vermek için
           kullanılır; alarm gönderilince ya da sen silince kayıt da silinir.

@@ -1,17 +1,27 @@
-import '@fontsource-variable/sofia-sans';
-import '@fontsource-variable/sofia-sans-extra-condensed';
+import '@fontsource-variable/archivo/wdth.css';
 import './globals.css';
-import Form from 'next/form';
 import Link from 'next/link';
+import Header from '../components/Header.js';
+import Logo from '../components/Logo.js';
+import MobileBar from '../components/MobileBar.js';
+import Toast from '../components/Toast.js';
 import { SITE_URL } from '../lib/site.js';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'dealhunter: oyunun en ucuz olduğu mağaza', template: '%s | dealhunter' },
   description:
-    "Steam, GOG, Epic Games, Green Man Gaming ve Xbox'ın Türkiye fiyatlarını TL olarak karşılaştır, fiyat geçmişine bak, fiyat inince haber al.",
+    "Steam, GOG, Epic Games, Green Man Gaming ve Xbox'ın Türkiye fiyatlarını TL olarak karşılaştır. Takip listesi yap, Steam istek listeni getir, bütçene göre oyun seç.",
   openGraph: { siteName: 'dealhunter', locale: 'tr_TR', type: 'website' },
 };
+
+export const viewport = { themeColor: '#121a24', colorScheme: 'dark' };
+
+const FOOTER = [
+  ['Keşfet', [['/oyunlar', 'Tüm oyunlar'], ['/turler', 'Türler'], ['/oyunlar?sirala=yeni', 'Yeni çıkanlar'], ['/oyunlar?ucuz=1&sirala=fark', "Steam'den ucuz olanlar"]]],
+  ['Araçlar', [['/takip', 'Takip listem'], ['/steam-listesi', 'Steam istek listem'], ['/butce', 'Bütçene göre seç'], ['/karsilastir', 'Oyun karşılaştır']]],
+  ['Site', [['/hakkinda', 'Fiyatlar nereden geliyor?'], ['/hakkinda#gizlilik', 'Gizlilik'], ['/giris', 'Giriş yap']]],
+];
 
 export default function RootLayout({ children }) {
   return (
@@ -20,34 +30,35 @@ export default function RootLayout({ children }) {
         <a className="skip" href="#icerik">
           İçeriğe geç
         </a>
-        <header className="masthead wrap">
-          <Link href="/" className="wordmark">
-            dealhunter
-          </Link>
-          <Form action="/oyunlar" className="search" role="search">
-            <label className="sr-only" htmlFor="ara">
-              Oyun ara
-            </label>
-            <input id="ara" name="q" type="search" placeholder="Oyun ara" autoComplete="off" maxLength={80} />
-            <button type="submit">Ara</button>
-          </Form>
-          <nav aria-label="Ana menü">
-            <Link href="/oyunlar">Tüm oyunlar</Link>
-            <Link href="/hakkinda">Hakkında</Link>
-          </nav>
-        </header>
+        <Header />
         <main id="icerik" className="wrap">
           {children}
         </main>
         <footer className="footer">
-          <div className="wrap">
-            <p>
-              Fiyatlar günde dört kez güncellenir. Satın almadan önce mağazadaki son fiyatı kontrol et. dealhunter bu
-              mağazaların hiçbiriyle bağlantılı değildir.
-            </p>
-            <Link href="/hakkinda">Fiyatlar nereden geliyor?</Link>
+          <div className="wrap footer-grid">
+            <div>
+              <Logo />
+              <p>
+                Fiyatlar gün içinde birkaç kez güncellenir. Satın almadan önce mağazadaki son fiyatı kontrol et.
+                dealhunter bu mağazaların hiçbiriyle bağlantılı değildir.
+              </p>
+            </div>
+            {FOOTER.map(([title, links]) => (
+              <nav key={title} aria-label={title}>
+                <h2>{title}</h2>
+                <ul>
+                  {links.map(([href, label]) => (
+                    <li key={href}>
+                      <Link href={href}>{label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </footer>
+        <MobileBar />
+        <Toast />
       </body>
     </html>
   );

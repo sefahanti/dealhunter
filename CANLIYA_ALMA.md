@@ -31,7 +31,9 @@ GitHub deposunda **Settings > Secrets and variables > Actions > New repository s
 |---|---|
 | `DATABASE_URL` | 2. adımda kopyaladığın adres |
 
-Sonra **Actions > Fiyatları topla > Run workflow**. Tabloları kurar ve ilk fiyatları alır, birkaç dakika sürer. Bundan sonra günde dört kez kendisi çalışır.
+Sonra **Actions > Fiyatları topla > Run workflow**. Tabloları kurar ve ilk fiyatları alır, yaklaşık 14 dakika sürer. Epic ve Xbox oyunları tek tek arandığı için ilk seferde hepsi yetişmez; iki üç toplamada tamamlanır.
+
+Bundan sonra kendisi çalışır. Zamanlama günde dört kez, ama GitHub yoğun saatlerde çalışmaları geciktiriyor, bazen atlıyor. Hemen güncellemek istersen yine **Run workflow**'a bas.
 
 ## 4. Siteyi yayınla
 

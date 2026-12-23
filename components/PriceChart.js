@@ -22,7 +22,7 @@ export default function PriceChart({ title, days, series }) {
 
   const narrow = width < 560;
   const left = narrow ? 46 : 58;
-  const right = narrow ? 12 : 116; // geniş ekranda mağaza adı çizginin ucuna yazılır
+  const right = narrow ? 12 : 136; // geniş ekranda mağaza adı çizginin ucuna yazılır
   const plotWidth = width - left - right;
   const plotHeight = HEIGHT - TOP - BOTTOM;
   const last = days.length - 1;
