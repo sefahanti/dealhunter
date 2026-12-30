@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { hasAdvice } from '../lib/advice.js';
 import { GENRES } from '../lib/genres.js';
 import { AccountMenu, SavedLinks } from './HeaderActions.js';
 import Icon from './Icon.js';
@@ -8,6 +9,7 @@ import SearchBox from './SearchBox.js';
 const LINKS = [
   ['/oyunlar', 'Tüm oyunlar'],
   ['/oyunlar?sirala=yeni', 'Yeni çıkanlar'],
+  ...(hasAdvice ? [['/al-mi-bekle-mi', 'Al mı, bekle mi?']] : []),
   ['/butce', 'Bütçene göre seç'],
   ['/steam-listesi', 'Steam istek listen'],
   ['/karsilastir', 'Karşılaştır'],

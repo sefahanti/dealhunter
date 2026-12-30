@@ -13,6 +13,7 @@ Mağazaların kimi Türkiye'ye dolarla, kimi TL ile satıyor. dealhunter fiyatla
 - **Steam istek listesi:** profil linkini yapıştır, listendeki her oyunun en ucuz mağazasını ve toplam tutarı gör. Steam girişi gerekmez
 - **Bütçe aracı:** parana sığan, en beğenilen oyunlardan sepet önerir (tarayıcıda çalışan sırt çantası algoritması)
 - **Oyun karşılaştırma:** dört oyuna kadar fiyat, beğenilme, Türkçe desteği ve oynanış özellikleri yan yana
+- **Al mı, bekle mi?:** her cuma bir yapay zekâ ajanı popüler oyunların fiyatını geçmiş indirimleriyle karşılaştırır, "al" ya da "bekle" der ([ajan/BENIOKU.md](ajan/BENIOKU.md))
 - **Takip listesi:** üyelik gerekmez, tarayıcıda durur; ekledikten sonra ne kadar ucuzladığını gösterir
 - **Arama ve filtreler:** yazarken öneri; mağaza, tür, fiyat, indirim, Türkçe desteği, oynanış
 - 43 tür sayfası, benzer oyunlar, Epic'in süreli ücretsiz oyunları
@@ -69,6 +70,7 @@ Docker kullanmıyorsan ikinci satırı atla. `npm run setup` bir `.env` dosyası
 - `app/`, `components/`: site
 - `collector/`: fiyat toplayıcı. Her mağaza `collector/stores/` içinde ayrı bir dosya
 - `collector/games.json`: adresi sabit kalacak oyunlar. Listenin geri kalanı Steam'den kendiliğinden gelir
+- `ajan/`: "Al mı, bekle mi?" ajanı. Kendi paketleri ve testleri vardır
 - `lib/`: sitenin ve toplayıcının ortak kodu
 - `db/schema.sql`: tablolar
 

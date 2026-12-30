@@ -1,0 +1,22 @@
+{
+  "name": "al-mi-bekle-mi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "dealhunter için haftalık fiyat değerlendirme ajanı: oyunu şimdi al ya da bekle",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env haftalik.js",
+    "olcum": "node --env-file-if-exists=.env olcum/olc.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "^5.3.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.67.2",
+    "zod": "^4.6.7"
+  }
+}

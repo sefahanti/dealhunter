@@ -1,0 +1,142 @@
+{
+ "terra-nil": {
+  "answer": "BEKLE",
+  "cutThen": 2,
+  "cutLater": 75,
+  "laterOn": "2026-12-17",
+  "wasCheaper": true
+ },
+ "heroes-of-hammerwatch-ii": {
+  "answer": "AL",
+  "cutThen": 75,
+  "cutLater": 75,
+  "laterOn": "2026-12-17",
+  "wasCheaper": false
+ },
+ "final-sentence": {
+  "answer": "BEKLE",
+  "cutThen": 9,
+  "cutLater": 50,
+  "laterOn": "2026-12-17",
+  "wasCheaper": true
+ },
+ "flatout-2": {
+  "answer": "AL",
+  "cutThen": 80,
+  "cutLater": 80,
+  "laterOn": null,
+  "wasCheaper": false
+ },
+ "overcooked": {
+  "answer": "AL",
+  "cutThen": 90,
+  "cutLater": 90,
+  "laterOn": null,
+  "wasCheaper": false
+ },
+ "summer-pockets-reflection-blue": {
+  "answer": "BEKLE",
+  "cutThen": 40,
+  "cutLater": 51,
+  "laterOn": "2026-12-18",
+  "wasCheaper": false
+ },
+ "syberia-remastered": {
+  "answer": "BEKLE",
+  "cutThen": 19,
+  "cutLater": 60,
+  "laterOn": "2026-12-17",
+  "wasCheaper": true
+ },
+ "mandragora-whispers-of-the-witch-tree": {
+  "answer": "AL",
+  "cutThen": 60,
+  "cutLater": 60,
+  "laterOn": null,
+  "wasCheaper": false
+ },
+ "honeycomb-the-world-beyond": {
+  "answer": "AL",
+  "cutThen": 55,
+  "cutLater": 55,
+  "laterOn": null,
+  "wasCheaper": false
+ },
+ "thank-you-for-your-application": {
+  "answer": "BEKLE",
+  "cutThen": 38,
+  "cutLater": 54,
+  "laterOn": "2026-12-18",
+  "wasCheaper": true
+ },
+ "project-p-i-t-t": {
+  "answer": "AL",
+  "cutThen": 25,
+  "cutLater": 25,
+  "laterOn": null,
+  "wasCheaper": true
+ },
+ "naruto-to-boruto-shinobi-striker": {
+  "answer": "AL",
+  "cutThen": 75,
+  "cutLater": 75,
+  "laterOn": null,
+  "wasCheaper": false
+ },
+ "scale-the-depths": {
+  "answer": "AL",
+  "cutThen": 25,
+  "cutLater": 25,
+  "laterOn": null,
+  "wasCheaper": true
+ },
+ "little-kitty-big-city": {
+  "answer": "BEKLE",
+  "cutThen": 28,
+  "cutLater": 50,
+  "laterOn": "2026-12-17",
+  "wasCheaper": true
+ },
+ "the-house-of-tesla-definitive-edition": {
+  "answer": "BEKLE",
+  "cutThen": 32,
+  "cutLater": 53,
+  "laterOn": "2026-12-18",
+  "wasCheaper": false
+ },
+ "the-last-spell": {
+  "answer": "BEKLE",
+  "cutThen": 56,
+  "cutLater": 70,
+  "laterOn": "2026-12-17",
+  "wasCheaper": true
+ },
+ "farever": {
+  "answer": "AL",
+  "cutThen": 20,
+  "cutLater": 20,
+  "laterOn": null,
+  "wasCheaper": false
+ },
+ "mall-together": {
+  "answer": "AL",
+  "cutThen": 33,
+  "cutLater": 33,
+  "laterOn": null,
+  "wasCheaper": true
+ },
+ "ice-age-scrats-nutty-adventure": {
+  "answer": "AL",
+  "cutThen": 70,
+  "cutLater": 70,
+  "laterOn": null,
+  "wasCheaper": false
+ },
+ "swat-commander": {
+  "answer": "BEKLE",
+  "cutThen": 35,
+  "cutLater": 69,
+  "laterOn": "2026-12-18",
+  "wasCheaper": true
+ }
+}

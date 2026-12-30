@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import {
-  knownProducts, loadGames, markMissing, pinGames, saveGames, saveGiveaways, saveLookups, saveOffers, settledGames,
-  savePopularity, saveRate, takeRequests,
+  knownProducts, loadGames, markMissing, pinGames, recentRate, saveGames, saveGiveaways, saveLookups, saveOffers,
+  savePopularity, saveRate, settledGames, takeRequests,
 } from '../collector/save.js';
 import { storeLink } from '../lib/affiliate.js';
 import { answer, sendDueAlerts, startCode } from '../lib/alerts.js';
@@ -229,6 +229,15 @@ test('ücretsiz oyunlar: süresi biten gösterilmez, liste her seferinde yenilen
   assert.deepEqual((await currentGiveaways(db)).map((g) => g.title), ['Yeni']);
   await saveGiveaways(db, 'epic', []);
   assert.deepEqual(await currentGiveaways(db), []);
+});
+
+test('kur okunamazsa son 10 günün kuru kullanılır, daha eskisi kullanılmaz', async () => {
+  const daysAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  assert.equal(await recentRate(db, 'EUR'), null);
+  await saveRate(db, { currency: 'EUR', date: daysAgo(15), rate: 58 });
+  assert.equal(await recentRate(db, 'EUR'), null);
+  await saveRate(db, { currency: 'EUR', date: daysAgo(3), rate: 60.5 });
+  assert.deepEqual(await recentRate(db, 'EUR'), { date: daysAgo(3), rate: 60.5 });
 });
 
 test('Telegram: alarm kurma, listeleme, güncelleme, silme', async () => {

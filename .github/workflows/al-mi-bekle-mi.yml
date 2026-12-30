@@ -1,0 +1,62 @@
+name: Al mı, bekle mi? ajanı
+
+on:
+  schedule:
+    # Her cuma Türkiye saatiyle 10:41, hafta sonu alışverişinden önce
+    - cron: '41 7 * * 5'
+  workflow_dispatch:
+    inputs:
+      gorev:
+        description: Ne yapsın?
+        type: choice
+        options:
+          - haftalık değerlendirme
+          - sınav (ölçüm)
+
+concurrency: al-mi-bekle-mi
+
+permissions:
+  contents: write # sonuçlar depoya kaydedilir
+
+jobs:
+  ajan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ajan
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ajan/package-lock.json
+      - run: npm ci
+      - name: Haftalık değerlendirme
+        if: inputs.gorev != 'sınav (ölçüm)'
+        run: npm start
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Sınav
+        if: inputs.gorev == 'sınav (ölçüm)'
+        run: npm run olcum
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Sonuçları depoya kaydet
+        env:
+          OWNER: ${{ github.repository_owner }}
+          OWNER_ID: ${{ github.repository_owner_id }}
+        run: |
+          # Vercel ücretsiz planda proje sahibinin kayıtlarını yayınladığı için kayıt onun adıyla atılır
+          git config user.name "$OWNER"
+          git config user.email "$OWNER_ID+$OWNER@users.noreply.github.com"
+          git add cikti olcum
+          if git diff --cached --quiet; then echo "Değişen dosya yok"; exit 0; fi
+          git commit -m "Al mı, bekle mi? ajanının sonuçları ($(TZ=Europe/Istanbul date +%d.%m.%Y))"
+          git pull --rebase
+          git push
+          image=$(git show --name-only --format= HEAD | grep paylasim.png || true)
+          if [ -n "$image" ]; then
+            echo "![Paylaşım görseli](https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)/$image)" >> "$GITHUB_STEP_SUMMARY"
+          fi

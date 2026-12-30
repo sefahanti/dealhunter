@@ -89,10 +89,17 @@ await withDb(async (db) => {
   await step('Oyun listesi', () => syncCatalog(db));
   const games = [...(await save.loadGames(db)).values()];
 
+  // Merkez Bankası'nın sitesi ara sıra okunamıyor. Elde yeni bir kur varsa iş başarısız sayılmaz.
   await step('Dolar kuru', async () => {
-    const usd = await fetchUsdRate();
-    await save.saveRate(db, usd);
-    return `${usd.rate} TL (${usd.date})`;
+    try {
+      const usd = await fetchUsdRate();
+      await save.saveRate(db, usd);
+      return `${usd.rate} TL (${usd.date})`;
+    } catch (err) {
+      const last = await save.recentRate(db, 'USD');
+      if (!last) throw err;
+      return `${last.rate} TL (${last.date}), yenisi okunamadı: ${err.message}`;
+    }
   });
 
   await Promise.all(

@@ -1,0 +1,772 @@
+{
+ "now": "2026-12-12T12:00:00.000Z",
+ "games": [
+  {
+   "slug": "terra-nil",
+   "title": "Terra Nil",
+   "appid": 1593030,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 63055,
+    "list_try_minor": 64543,
+    "discount_pct": 2
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 63055,
+    "list_try_minor": 64543,
+    "discount_pct": 2,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "heroes-of-hammerwatch-ii",
+   "title": "Heroes of Hammerwatch II",
+   "appid": 619820,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 13552,
+    "list_try_minor": 54208,
+    "discount_pct": 75
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 13552,
+    "list_try_minor": 54208,
+    "discount_pct": 75,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "final-sentence",
+   "title": "Final Sentence",
+   "appid": 2413950,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 29715,
+    "list_try_minor": 32504,
+    "discount_pct": 9
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 29715,
+    "list_try_minor": 32504,
+    "discount_pct": 9,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "flatout-2",
+   "title": "FlatOut 2",
+   "appid": 2990,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 6147,
+    "list_try_minor": 30745,
+    "discount_pct": 80
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 6147,
+    "list_try_minor": 30745,
+    "discount_pct": 80,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "overcooked",
+   "title": "Overcooked",
+   "appid": 448510,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 4597,
+    "list_try_minor": 45990,
+    "discount_pct": 90
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 4597,
+    "list_try_minor": 45990,
+    "discount_pct": 90,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "summer-pockets-reflection-blue",
+   "title": "Summer Pockets REFLECTION BLUE",
+   "appid": 3418570,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 81792,
+    "list_try_minor": 136322,
+    "discount_pct": 40
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 81792,
+    "list_try_minor": 136322,
+    "discount_pct": 40,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "syberia-remastered",
+   "title": "Syberia - Remastered",
+   "appid": 3660220,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 79409,
+    "list_try_minor": 98055,
+    "discount_pct": 19
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 79409,
+    "list_try_minor": 98055,
+    "discount_pct": 19,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "mandragora-whispers-of-the-witch-tree",
+   "title": "Mandragora: Whispers of the Witch Tree",
+   "appid": 1721060,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 49607,
+    "list_try_minor": 124022,
+    "discount_pct": 60
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 49607,
+    "list_try_minor": 124022,
+    "discount_pct": 60,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "honeycomb-the-world-beyond",
+   "title": "Honeycomb: The World Beyond",
+   "appid": 1510440,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 49400,
+    "list_try_minor": 109782,
+    "discount_pct": 55
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 49400,
+    "list_try_minor": 109782,
+    "discount_pct": 55,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "thank-you-for-your-application",
+   "title": "Thank You For Your Application",
+   "appid": 2881370,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 51357,
+    "list_try_minor": 82682,
+    "discount_pct": 38
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 51357,
+    "list_try_minor": 82682,
+    "discount_pct": 38,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "project-p-i-t-t",
+   "title": "Project P.I.T.T.",
+   "appid": 4026250,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 24301,
+    "list_try_minor": 32504,
+    "discount_pct": 25
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 24301,
+    "list_try_minor": 32504,
+    "discount_pct": 25,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "naruto-to-boruto-shinobi-striker",
+   "title": "NARUTO TO BORUTO: SHINOBI STRIKER",
+   "appid": 633230,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 16782,
+    "list_try_minor": 67127,
+    "discount_pct": 75
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 16782,
+    "list_try_minor": 67127,
+    "discount_pct": 75,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "scale-the-depths",
+   "title": "Scale the Depths",
+   "appid": 3198890,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 24301,
+    "list_try_minor": 32504,
+    "discount_pct": 25
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 24301,
+    "list_try_minor": 32504,
+    "discount_pct": 25,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "little-kitty-big-city",
+   "title": "Little Kitty, Big City",
+   "appid": 1177980,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 46618,
+    "list_try_minor": 64492,
+    "discount_pct": 28
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 46618,
+    "list_try_minor": 64492,
+    "discount_pct": 28,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "the-house-of-tesla-definitive-edition",
+   "title": "The House of Tesla: Definitive Edition",
+   "appid": 2738230,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 73003,
+    "list_try_minor": 107091,
+    "discount_pct": 32
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 73003,
+    "list_try_minor": 107091,
+    "discount_pct": 32,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "the-last-spell",
+   "title": "The Last Spell",
+   "appid": 1105670,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 28345,
+    "list_try_minor": 64423,
+    "discount_pct": 56
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 28345,
+    "list_try_minor": 64423,
+    "discount_pct": 56,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "farever",
+   "title": "Farever",
+   "appid": 3672400,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 45433,
+    "list_try_minor": 56792,
+    "discount_pct": 20
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 45433,
+    "list_try_minor": 56792,
+    "discount_pct": 20,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "mall-together",
+   "title": "Mall Together",
+   "appid": 4668890,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 22470,
+    "list_try_minor": 33538,
+    "discount_pct": 33
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 22470,
+    "list_try_minor": 33538,
+    "discount_pct": 33,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "ice-age-scrats-nutty-adventure",
+   "title": "Ice Age Scrat's Nutty Adventure",
+   "appid": 751060,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 46489,
+    "list_try_minor": 154977,
+    "discount_pct": 70
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 46489,
+    "list_try_minor": 154977,
+    "discount_pct": 70,
+    "sale_ends_at": null
+   }
+  },
+  {
+   "slug": "swat-commander",
+   "title": "SWAT Commander",
+   "appid": 1619310,
+   "cover_url": null,
+   "steam": {
+    "try_minor": 66405,
+    "list_try_minor": 102164,
+    "discount_pct": 35
+   },
+   "best": {
+    "store": "steam",
+    "try_minor": 66405,
+    "list_try_minor": 102164,
+    "discount_pct": 35,
+    "sale_ends_at": null
+   }
+  }
+ ],
+ "histories": {
+  "2990": [
+   [
+    1794243458,
+    12399,
+    12399
+   ],
+   [
+    1796417042,
+    2479,
+    12399
+   ]
+  ],
+  "448510": [
+   [
+    1794243458,
+    16999,
+    16999
+   ],
+   [
+    1796928907,
+    1699,
+    16999
+   ]
+  ],
+  "619820": [
+   [
+    1794243303,
+    14600,
+    29200
+   ],
+   [
+    1794274157,
+    23499,
+    23499
+   ],
+   [
+    1795477742,
+    5874,
+    23499
+   ],
+   [
+    1796694894,
+    23499,
+    23499
+   ],
+   [
+    1796849125,
+    7300,
+    29200
+   ]
+  ],
+  "633230": [
+   [
+    1794243303,
+    14475,
+    57900
+   ],
+   [
+    1794352513,
+    28900,
+    28900
+   ],
+   [
+    1796928907,
+    7225,
+    28900
+   ]
+  ],
+  "751060": [
+   [
+    1794243458,
+    27999,
+    27999
+   ],
+   [
+    1796588696,
+    8399,
+    27999
+   ]
+  ],
+  "1105670": [
+   [
+    1794243458,
+    28299,
+    28299
+   ],
+   [
+    1795288178,
+    8489,
+    28299
+   ],
+   [
+    1796502241,
+    25563,
+    58099
+   ]
+  ],
+  "1177980": [
+   [
+    1794243458,
+    28299,
+    28299
+   ],
+   [
+    1795477742,
+    14149,
+    28299
+   ],
+   [
+    1796090016,
+    28299,
+    28299
+   ],
+   [
+    1796928907,
+    28169,
+    38969
+   ]
+  ],
+  "1510440": [
+   [
+    1794243458,
+    37999,
+    37999
+   ],
+   [
+    1796359695,
+    25079,
+    37999
+   ],
+   [
+    1796502241,
+    24622,
+    54718
+   ]
+  ],
+  "1593030": [
+   [
+    1794243458,
+    38925,
+    66060
+   ],
+   [
+    1794352513,
+    39900,
+    39900
+   ],
+   [
+    1795728413,
+    9975,
+    39900
+   ],
+   [
+    1796090016,
+    39900,
+    39900
+   ],
+   [
+    1797019580,
+    39653,
+    40589
+   ]
+  ],
+  "1619310": [
+   [
+    1794243458,
+    18438,
+    42057
+   ],
+   [
+    1794694753,
+    20998,
+    20998
+   ],
+   [
+    1796417042,
+    14299,
+    21999
+   ]
+  ],
+  "1721060": [
+   [
+    1794243458,
+    49999,
+    49999
+   ],
+   [
+    1796928907,
+    19999,
+    49999
+   ]
+  ],
+  "2413950": [
+   [
+    1794243458,
+    13999,
+    13999
+   ],
+   [
+    1795642649,
+    8399,
+    13999
+   ],
+   [
+    1796849125,
+    13904,
+    15209
+   ]
+  ],
+  "2738230": [
+   [
+    1794243458,
+    29900,
+    29900
+   ],
+   [
+    1794866237,
+    20930,
+    29900
+   ],
+   [
+    1795477742,
+    29900,
+    29900
+   ],
+   [
+    1796474171,
+    28102,
+    41224
+   ]
+  ],
+  "2881370": [
+   [
+    1794243303,
+    18199,
+    25999
+   ],
+   [
+    1794274157,
+    17908,
+    38698
+   ],
+   [
+    1794598670,
+    24928,
+    38698
+   ],
+   [
+    1795477742,
+    25999,
+    25999
+   ],
+   [
+    1796741615,
+    25099,
+    40408
+   ]
+  ],
+  "3198890": [
+   [
+    1794243458,
+    11841,
+    23923
+   ],
+   [
+    1794636774,
+    13999,
+    13999
+   ],
+   [
+    1795004060,
+    11661,
+    22123
+   ],
+   [
+    1795120178,
+    13999,
+    13999
+   ],
+   [
+    1795288178,
+    10499,
+    13999
+   ],
+   [
+    1796502241,
+    13999,
+    13999
+   ],
+   [
+    1796741615,
+    12230,
+    16358
+   ]
+  ],
+  "3418570": [
+   [
+    1794243458,
+    51499,
+    51499
+   ],
+   [
+    1795698470,
+    39571,
+    55678
+   ],
+   [
+    1796162214,
+    51499,
+    51499
+   ],
+   [
+    1796928907,
+    30899,
+    51499
+   ]
+  ],
+  "3660220": [
+   [
+    1794243303,
+    17960,
+    44900
+   ],
+   [
+    1794274157,
+    44900,
+    44900
+   ],
+   [
+    1796741615,
+    42929,
+    53009
+   ]
+  ],
+  "3672400": [
+   [
+    1794243458,
+    22749,
+    22749
+   ],
+   [
+    1796359695,
+    18199,
+    22749
+   ]
+  ],
+  "4026250": [
+   [
+    1794243458,
+    12438,
+    23598
+   ],
+   [
+    1795120178,
+    13999,
+    13999
+   ],
+   [
+    1795288178,
+    11199,
+    13999
+   ],
+   [
+    1796502241,
+    13999,
+    13999
+   ],
+   [
+    1796741615,
+    12230,
+    16358
+   ]
+  ],
+  "4668890": [
+   [
+    1794243458,
+    11798,
+    19888
+   ],
+   [
+    1794495966,
+    11795,
+    21748
+   ],
+   [
+    1794901797,
+    11802,
+    21958
+   ],
+   [
+    1796090016,
+    11999,
+    11999
+   ],
+   [
+    1796267160,
+    11768,
+    17728
+   ],
+   [
+    1796753514,
+    8039,
+    11999
+   ]
+  ]
+ }
+}

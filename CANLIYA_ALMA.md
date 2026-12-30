@@ -49,6 +49,8 @@ Fiyatlar toplanmadan yayınlarsan ana sayfada "Fiyatlar toplanıyor" yazar, 15 d
 
 **Epic Games fiyatları.** [devs.egdata.app](https://devs.egdata.app) adresinden ücretsiz anahtar al, GitHub'a `EGDATA_API_KEY` adıyla secret olarak ekle. Anahtara `search:read` izni yeter.
 
+**"Al mı, bekle mi?" ajanı.** [aistudio.google.com/apikey](https://aistudio.google.com/apikey) adresinden ücretsiz anahtar al, GitHub'a `GEMINI_API_KEY` adıyla secret olarak ekle. **Actions > Al mı, bekle mi? ajanı > Run workflow** ilk değerlendirmeyi hazırlar; sonra her cuma kendisi çalışır.
+
 **Telegram alarmı.** Telegram'da @BotFather'a `/newbot` yaz, verdiği anahtarı iki yere `TELEGRAM_BOT_TOKEN` adıyla ekle: GitHub secret ve Vercel environment variable. Ayrıca GitHub'da **Variables** sekmesine `SITE_URL` adıyla sitenin adresini yaz (`https://proje-adin.vercel.app`). Vercel'de yeniden yayınlayınca oyun sayfalarında alarm formu görünür.
 
 **Gizlilik metni.** Alarmı açıyorsan Vercel'e `SITE_OWNER` ve `CONTACT_EMAIL` ekle. Hakkında sayfasında veri sorumlusu olarak görünür.

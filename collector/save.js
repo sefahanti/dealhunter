@@ -74,6 +74,16 @@ export async function saveRate(db, { currency, date, rate }) {
   );
 }
 
+// Son günlerde kaydedilmiş en yeni kur. En uzun bayram tatili 9 gün sürdüğü için 10 gün geriye bakılır.
+export async function recentRate(db, currency, days = 10) {
+  const { rows } = await db.query(
+    `SELECT rate_date::text AS date, try_rate::float AS rate FROM fx_rates
+     WHERE currency = $1 AND rate_date >= current_date - $2::int ORDER BY rate_date DESC LIMIT 1`,
+    [currency, days],
+  );
+  return rows[0] ?? null;
+}
+
 // Oyun → mağazadaki ürün kimliği
 export async function knownProducts(db, store) {
   const { rows } = await db.query('SELECT game_id, store_product_id FROM listings WHERE store = $1', [store]);
