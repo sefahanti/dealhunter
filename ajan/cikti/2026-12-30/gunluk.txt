@@ -1,0 +1,13 @@
+AL MI, BEKLE Mİ? AJANI · 30 Aralık 2026
+Model: gemini-3.8-flash · Skill: al-mi-bekle-mi · MCP sunucusu: dealhunter-araclari
+gemini-3.8-flash zamanında yanıt vermedi, sıradaki modele geçiliyor
+Model: gemini-3.6-flash · Skill: al-mi-bekle-mi · MCP sunucusu: dealhunter-araclari
+[1/5] oyunlari_getir: 100 popüler oyun ve en ucuz fiyatları geldi
+gemini-3.6-flash zamanında yanıt vermedi, sıradaki modele geçiliyor
+Model: gemini-3.5-flash-lite · Skill: al-mi-bekle-mi · MCP sunucusu: dealhunter-araclari
+[1/5] oyunlari_getir: 100 popüler oyun ve en ucuz fiyatları geldi
+[2/5] gecmisi_getir: 94 oyunun geçmiş indirimi bulundu, 6 oyun elendi
+[3/5] kararlari_kaydet: 8 karar kaydedildi: 6 AL, 2 BEKLE
+[4/5] gorsel_hazirla: Paylaşım görseli çizildi: 8 oyun, 8 kapak
+[5/5] paylasim_metni_yaz: Paylaşım metni yazıldı (109 karakter)
+BİTTİ: 5 iş, 208 saniye, 4 model isteği, 0 düzeltme
