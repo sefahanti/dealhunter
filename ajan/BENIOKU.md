@@ -38,7 +38,13 @@ flowchart LR
 2. Şu an indirimsizse ve büyük Steam indirimine en çok 45 gün varsa: **BEKLE**
 3. İkisi de değilse: **AL**
 
-Oyunları, nedenleri, başlığı ve paylaşım metnini Gemini yazar. Veride olmayan bir sayı yazarsa ya da kurala aykırı karar verirse araç geri çevirir, Gemini düzeltir.
+Oyunları Gemini seçer; nedenleri, başlığı ve paylaşım metnini de o yazar. `kararlari_kaydet` aracı şunlardan birini görürse yanıtı geri çevirir, Gemini düzeltir:
+
+- veride olmayan bir sayı,
+- kurala aykırı karar ya da eksik kalmış bir BEKLE uyarısı,
+- popülerlikte ilk 50'ye girmeyen bir AL oyunu,
+- "kayıtlarımızdaki en düşük fiyat" gibi doğru olmayan bir iddia,
+- oyundan oyuna kopyalanmış cümle ya da yazım hatası.
 
 ## Çalıştırma
 

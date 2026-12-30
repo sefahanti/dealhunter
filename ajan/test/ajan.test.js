@@ -62,6 +62,25 @@ test('modelin yanlışlarını geri çevirir, düzeltilmiş hali yayınlanır', 
   assert.ok(!(await read('son.json')).toString().includes('%87'));
 });
 
+test('ilk gerçek çalışmada görülen yanlışlar siteye çıkmaz', { skip }, async () => {
+  const { code, text, read } = await run({ slips: ['claim', 'spelling', 'filler'] });
+  assert.equal(code, 0, text);
+  assert.match(text, /squad: nedendeki iddia yanlış, bugünkü fiyat en düşüğü değil, kayıtlarda 517 TL var/);
+  assert.match(text, /"bekleebilirsin" yanlış yazılmış/);
+  assert.match(text, /cümlesi ikiden çok oyunda aynı/);
+  assert.match(text, /1 düzeltme/);
+  const saved = (await read('son.json')).toString();
+  assert.ok(!/bekleebil|en düşük fiyatında|getirmeyebilir/.test(saved));
+});
+
+test('oyun seçimi skill\'e uymazsa geri çevrilir', { skip }, async () => {
+  const { code, text, read } = await run({ slips: ['picks'] });
+  assert.equal(code, 0, text);
+  assert.match(text, /BEKLE çıkan şu oyunlar listede yok: squad, construction-simulator/);
+  assert.match(text, /popülerlikte \d+\. sırada\. AL oyunlarını ilk 50 oyun arasından seç/);
+  assert.ok(JSON.parse(await read('son.json')).items.every(({ verdict, rank }) => verdict === 'BEKLE' || rank <= 50));
+});
+
 test('kurala uymayan karar siteye çıkmaz', { skip }, async () => {
   const { code, text } = await run({ slips: ['verdict'] });
   assert.equal(code, 0, text);

@@ -15,22 +15,23 @@ export function assess(game, records, now) {
   if (!history.recent.some((percent) => Math.abs(percent - steam.discount_pct) <= 2)) {
     return { problem: 'Türkiye indirimi arşivdekinden farklı' };
   }
-  const normal = steam.list_try_minor; // "normal fiyat": Steam'in indirimsiz fiyatı
   const price = best.try_minor;
-  const priceAtBest = Math.round((normal * (100 - history.best)) / 100);
+  // Geçmiş kayıtlar Steam'e ait: en yüksek indirim bugün tekrar gelse oyun Steam'de kaça satılır?
+  const priceAtBest = Math.round((steam.list_try_minor * (100 - history.best)) / 100);
   return {
     slug: game.slug,
     title: cleanTitle(game.title),
     cover: game.cover_url,
     store: best.store,
     price,
-    normal,
-    cut: Math.max(0, Math.round(100 * (1 - price / normal))),
+    // Mağazanın kendi indirimsiz fiyatı ve indirimi: alıcının mağazada ve sitedeki etikette gördüğü sayılar
+    normal: best.list_try_minor,
+    cut: best.discount_pct,
     best: history.best,
     bestAt: history.bestAt,
     times: history.times,
     priceAtBest,
-    // En iyi indirim tekrar gelirse bugünkü fiyat yüzde kaç düşer?
+    // O indirimi bekleyen, bugünküne göre yüzde kaç az öder?
     gain: Math.max(0, Math.floor((100 * (price - priceAtBest)) / price)),
     saleEnds: best.sale_ends_at ?? null,
   };

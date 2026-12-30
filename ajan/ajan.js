@@ -49,7 +49,7 @@ export async function runAgent({ goal, skill, jobs, ask, settings = {}, log }) {
           log(`[${jobs.length - left.size}/${jobs.length}] ${name}: ${data.ozet}`);
         } else {
           fixes += 1;
-          log(`      ${name} geri çevirdi, model düzeltiyor: ${data.hata.split('\n')[0]}`);
+          log(`      ${name} geri çevirdi, model düzeltiyor:\n${data.hata.split('\n').map((reason) => `        - ${reason}`).join('\n')}`);
         }
         results.push({ functionResponse: { ...(id && { id }), name, response: data } });
       }

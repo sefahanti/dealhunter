@@ -65,10 +65,14 @@ function decisions({ oyunlar, siradaki_buyuk_indirim: next }, slip, everything) 
   const all = oyunlar.map((game) => ({
     kod: game.kod,
     karar: decide({ gain: game.beklersen_ucuzlar_yuzde, cut: game.indirim_yuzde, daysToSale: next?.kalan_gun ?? null }),
-    neden: `Şu an ${game.fiyat_tl.toLocaleString('tr-TR')} TL, kayıtlarımızdaki en yüksek indirim %${game.en_yuksek_indirim_yuzde}.`,
+    neden: `Şu an ${game.fiyat_tl.toLocaleString('tr-TR')} TL, kayıtlarımızdaki en yüksek indirim %${game.steam_en_yuksek_indirim_yuzde}.`,
   }));
   const kararlar = everything ? all : [...all.filter(({ karar }) => karar === 'BEKLE').slice(0, 4), ...all.filter(({ karar }) => karar === 'AL')].slice(0, 8);
   if (slip('number')) kararlar[0].neden = 'Geçen ay %87 indirimle 99 TL olmuştu.';
+  if (slip('claim')) kararlar[0].neden = 'Kayıtlarımızdaki en düşük fiyatında, hemen al.';
+  if (slip('spelling')) kararlar[1].neden = 'Acelen yoksa bekleebilirsin.';
+  if (slip('filler')) for (const item of kararlar.slice(-3)) item.neden = 'Beklemek daha iyisini getirmeyebilir.';
+  if (slip('picks')) kararlar.splice(0, kararlar.length, ...all.filter(({ karar }) => karar === 'AL').slice(-8)); // BEKLE'leri atlar, en az popülerleri seçer
   if (slip('verdict')) kararlar[1].karar = kararlar[1].karar === 'AL' ? 'BEKLE' : 'AL';
   return { baslik: "Kış indirimi 4 Ocak'ta bitiyor, çoğu oyun en iyi fiyatında", kararlar };
 }

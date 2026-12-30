@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { decide, LIMITS } from '../lib/kural.js';
+import { decide, LIMITS, PICKS } from '../lib/kural.js';
 
 test('karar kuralı', () => {
   assert.equal(decide({ gain: 15, cut: 70, daysToSale: 78 }), 'BEKLE'); // geçmişte belirgin biçimde ucuzdu
@@ -18,4 +18,6 @@ test("SKILL.md'deki sayılar koddaki sınırlarla aynı", async () => {
   assert.match(skill, new RegExp(`beklersen_ucuzlar_yuzde\` en az ${LIMITS.gain} `));
   assert.match(skill, new RegExp(`en çok ${LIMITS.days} gün kaldıysa`));
   assert.match(skill, /`indirim_yuzde` 0 ise/);
+  assert.match(skill, new RegExp(`BEKLE çıkanları al, en çok ${PICKS.waits} tane`));
+  assert.match(skill, new RegExp(`populerlik_sirasi\` en çok ${PICKS.top} olan`));
 });

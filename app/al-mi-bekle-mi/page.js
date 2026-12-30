@@ -36,7 +36,7 @@ export default async function BuyOrWait() {
         </p>
       </div>
       <Verdicts title="Şimdi al" kind="AL" note="Beklemek fazla bir şey kazandırmıyor" items={pick('AL')} offers={offers} />
-      <Verdicts title="Bekle" kind="BEKLE" note="Daha ucuza alma ihtimalin yüksek" items={pick('BEKLE')} offers={offers} />
+      <Verdicts title="Bekle" kind="BEKLE" note="Daha ucuza bulabilirsin" items={pick('BEKLE')} offers={offers} />
 
       <section className="prose">
         <h2>Bu kararlar nasıl veriliyor?</h2>
