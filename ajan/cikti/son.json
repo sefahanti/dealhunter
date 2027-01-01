@@ -1,30 +1,12 @@
 {
-  "date": "2027-01-01T13:32:40.506Z",
-  "headline": "Kış İndirimi 4 Ocak'ta bitiyor, popüler oyunlar için son 3 gün!",
+  "date": "2027-01-01T16:05:44.711Z",
+  "headline": "Kış indirimi 4 Ocak'ta bitiyor; haftanın öne çıkan AL ve BEKLE tavsiyelerini derledik!",
   "since": "2026-11-09",
   "nextSale": {
     "name": "Bahar indirimi",
     "start": "2027-03-18"
   },
   "items": [
-    {
-      "slug": "ea-play",
-      "title": "EA Play",
-      "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1289670/ceda3c4ec3c3f9e0f9d64d9a8edf392a8a445f26/header.jpg?t=1797357713",
-      "store": "steam",
-      "price": 30964,
-      "normal": 30964,
-      "cut": 0,
-      "best": 80,
-      "bestAt": 1795120178000,
-      "times": 1,
-      "priceAtBest": 6193,
-      "gain": 79,
-      "saleEnds": null,
-      "rank": 53,
-      "verdict": "BEKLE",
-      "reason": "19 Kasım'da %80 indirim görmüştü. Kayıtlarımızdaki en yüksek indirim omuzundaydı, fiyatı daha da düşebilir."
-    },
     {
       "slug": "squad",
       "title": "Squad",
@@ -41,7 +23,25 @@
       "saleEnds": "2027-01-04T18:00:00+00:00",
       "rank": 43,
       "verdict": "BEKLE",
-      "reason": "26 Kasım'da %60 indirimdeydi. O fiyat tekrar dönebilirse 646 TL yerine 517 TL ödersin, acelen yoksa bekleyebilirsin."
+      "reason": "26 Kasım'da %60 indirimdeydi ve Steam'de 517 TL'ye düşmüştü. Acele etmezsen %50 indirimli 646 TL yerine tekrar daha ucuza alabilirsin."
+    },
+    {
+      "slug": "ea-play",
+      "title": "EA Play",
+      "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1289670/ceda3c4ec3c3f9e0f9d64d9a8edf392a8a445f26/header.jpg?t=1797357713",
+      "store": "steam",
+      "price": 30964,
+      "normal": 30964,
+      "cut": 0,
+      "best": 80,
+      "bestAt": 1795120178000,
+      "times": 1,
+      "priceAtBest": 6193,
+      "gain": 79,
+      "saleEnds": null,
+      "rank": 53,
+      "verdict": "BEKLE",
+      "reason": "19 Kasım'da %80 indirimle 62 TL'ye satılmıştı. Şu an indirimde değil ve 310 TL; beklemek sana %79 tasarruf sağlayabilir."
     },
     {
       "slug": "ea-sports-fc-27",
@@ -59,7 +59,7 @@
       "saleEnds": "2027-01-07T16:00:00+00:00",
       "rank": 1,
       "verdict": "AL",
-      "reason": "%60 indirimle 1400 TL, kayıtlarımızdaki en düşük fiyat. İndirim 7 Ocak'ta bitiyor."
+      "reason": "Epic Games'te %60 indirimle 1.400 TL; Steam'deki en yüksek indirimli fiyatı 1.447 TL ederdi. Bu fırsat 7 Ocak'ta bitiyor."
     },
     {
       "slug": "euro-truck-simulator-2",
@@ -77,7 +77,7 @@
       "saleEnds": "2027-01-04T18:00:00+00:00",
       "rank": 2,
       "verdict": "AL",
-      "reason": "%75 indirimle 136 TL. Kayıtlarımızdaki en iyi fiyatında ve indirim 4 Ocak'ta bitiyor."
+      "reason": "%75 indirimle 136 TL, kayıtlarımızdaki en düşük fiyat. Kış indirimi 4 Ocak'ta bittiği için almayı geciktirme."
     },
     {
       "slug": "football-manager-27",
@@ -95,7 +95,7 @@
       "saleEnds": "2027-01-04T18:00:00+00:00",
       "rank": 3,
       "verdict": "AL",
-      "reason": "%20 indirimle 1999 TL. 18 Aralık'tan beri bu fiyatta, indirim 4 Ocak'ta sona eriyor."
+      "reason": "Epic Games'te 1.999 TL olan fiyat Steam'deki en yüksek indirimle bile 2.067 TL ederdi. İndirim 4 Ocak'ta bitiyor."
     },
     {
       "slug": "elden-ring",
@@ -113,43 +113,43 @@
       "saleEnds": "2027-01-04T18:00:00+00:00",
       "rank": 4,
       "verdict": "AL",
-      "reason": "%35 indirimle 1343 TL. 9 Kasım'dan beri gördüğü en iyi fiyat bu, acele etmende fayda var."
+      "reason": "%35 indirimle 1.343 TL, kayıtlarımızdaki en düşük fiyat. Steam Kış İndirimi 4 Ocak'ta sona eriyor."
     },
     {
-      "slug": "call-of-duty-modern-warfare-4",
-      "title": "Call of Duty: Modern Warfare 4",
-      "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4435490/0c492be3204835d71e8b454b6eb1817f8ff68c0d/header.jpg?t=1797360964",
-      "store": "xbox",
-      "price": 223930,
-      "normal": 319900,
-      "cut": 30,
-      "best": 30,
+      "slug": "red-dead-redemption-2",
+      "title": "Red Dead Redemption 2",
+      "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg?t=1759502961",
+      "store": "epic",
+      "price": 57475,
+      "normal": 229900,
+      "cut": 75,
+      "best": 75,
+      "bestAt": 1797544771000,
+      "times": 1,
+      "priceAtBest": 77526,
+      "gain": 0,
+      "saleEnds": "2027-01-07T16:00:00+00:00",
+      "rank": 9,
+      "verdict": "AL",
+      "reason": "Epic Games'te %75 indirimle 575 TL; Steam'deki en iyi indirimiyle bile 775 TL etmişti. İndirim 7 Ocak'ta bitiyor."
+    },
+    {
+      "slug": "cyberpunk-2077",
+      "title": "Cyberpunk 2077",
+      "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/e9047d8ec47ae3d94bb8b464fb0fc9e9972b4ac7/header.jpg?t=1794474878",
+      "store": "epic",
+      "price": 29970,
+      "normal": 99900,
+      "cut": 70,
+      "best": 70,
       "bestAt": 1797544771000,
       "times": 2,
-      "priceAtBest": 253256,
+      "priceAtBest": 69769,
       "gain": 0,
-      "saleEnds": null,
-      "rank": 5,
+      "saleEnds": "2027-01-07T16:00:00+00:00",
+      "rank": 14,
       "verdict": "AL",
-      "reason": "%30 indirimle 2239 TL. Kayıtlarımızda bu oranın üzerine çıkmadı, indirim bitmek üzere."
-    },
-    {
-      "slug": "mount-and-blade-2-bannerlord",
-      "title": "Mount & Blade II: Bannerlord",
-      "cover": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/261550/header.jpg?t=1797001968",
-      "store": "gog",
-      "price": 36725,
-      "normal": 91815,
-      "cut": 60,
-      "best": 60,
-      "bestAt": 1796928907000,
-      "times": 1,
-      "priceAtBest": 41333,
-      "gain": 0,
-      "saleEnds": null,
-      "rank": 6,
-      "verdict": "AL",
-      "reason": "%60 indirimle 367 TL. 10 Aralık'taki en yüksek indirim oranıyla aynı seviyede."
+      "reason": "Epic Games'te %70 indirimle 300 TL, Steam'deki en yüksek indirimli fiyatı ise 698 TL ederdi. Fırsat 7 Ocak'ta bitiyor."
     }
   ]
 }

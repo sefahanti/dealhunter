@@ -2,11 +2,22 @@ AL MI, BEKLE Mİ? AJANI · 1 Ocak 2027
 Model: gemini-3.8-flash · Skill: al-mi-bekle-mi · MCP sunucusu: dealhunter-araclari
 gemini-3.8-flash yoğun (503), sıradaki modele geçiliyor
 Model: gemini-3.6-flash · Skill: al-mi-bekle-mi · MCP sunucusu: dealhunter-araclari
-gemini-3.6-flash yoğun (503), sıradaki modele geçiliyor
+gemini-3.6-flash zamanında yanıt vermedi, sıradaki modele geçiliyor
 Model: gemini-3.5-flash-lite · Skill: al-mi-bekle-mi · MCP sunucusu: dealhunter-araclari
 [1/5] oyunlari_getir: 100 popüler oyun ve en ucuz fiyatları geldi
 [2/5] gecmisi_getir: 96 oyunun geçmiş indirimi bulundu, 4 oyun elendi
+gemini-3.5-flash-lite yoğun (503), sıradaki modele geçiliyor
+Model: gemini-3.8-flash · Skill: al-mi-bekle-mi · MCP sunucusu: dealhunter-araclari
+gemini-3.8-flash yoğun (503), sıradaki modele geçiliyor
+Model: gemini-3.6-flash · Skill: al-mi-bekle-mi · MCP sunucusu: dealhunter-araclari
+[1/5] oyunlari_getir: 100 popüler oyun ve en ucuz fiyatları geldi
+[2/5] gecmisi_getir: 96 oyunun geçmiş indirimi bulundu, 4 oyun elendi
+      kararlari_kaydet geri çevirdi, model düzeltiyor:
+        - ea-sports-fc-27: neden en çok 2 cümle ve 200 karakter olmalı (117 karakter).
+        - football-manager-27: neden en çok 2 cümle ve 200 karakter olmalı (135 karakter).
+        - red-dead-redemption-2: neden en çok 2 cümle ve 200 karakter olmalı (122 karakter).
+        - cyberpunk-2077: neden en çok 2 cümle ve 200 karakter olmalı (119 karakter).
 [3/5] kararlari_kaydet: 8 karar kaydedildi: 6 AL, 2 BEKLE
 [4/5] gorsel_hazirla: Paylaşım görseli çizildi: 8 oyun, 8 kapak
-[5/5] paylasim_metni_yaz: Paylaşım metni yazıldı (100 karakter)
-BİTTİ: 5 iş, 29 saniye, 4 model isteği, 0 düzeltme
+[5/5] paylasim_metni_yaz: Paylaşım metni yazıldı (188 karakter)
+BİTTİ: 5 iş, 423 saniye, 5 model isteği, 1 düzeltme
